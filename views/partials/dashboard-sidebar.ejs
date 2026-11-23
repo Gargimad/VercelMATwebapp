@@ -1,0 +1,147 @@
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <img
+                src="/images/logo.png"
+                alt="JCHS Math Tutoring"
+                onerror="this.style.display='none'"
+            >
+
+            <div class="sidebar-title">
+                <span>JCHS</span>
+                <span>Math Tutoring</span>
+            </div>
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <button
+                class="nav-link active"
+                data-tab="dashboard-tab"
+                type="button"
+            >
+                <span>⌂</span>
+                Dashboard
+            </button>
+
+
+            <% if (profile.role === "tutee") { %>
+
+                <button
+                    class="nav-link"
+                    data-tab="find-tutor-tab"
+                    type="button"
+                >
+                    <span>⌕</span>
+                    Find a Tutor
+                </button>
+
+            <% } %>
+
+            <% if (profile.role === "tutee") { %>
+
+                <button
+                    class="nav-link"
+                    data-tab="match-tab"
+                    type="button"
+                >
+                    <span>◎</span>
+                    Tutor Match
+                </button>
+
+            <% } %>
+
+            <% if (profile.role === "tutor") { %>
+
+                <button
+                    class="nav-link"
+                    data-tab="students-tab"
+                    type="button"
+                >
+                    <span>♧</span>
+                    Students Seeking Help
+                </button>
+
+            <% } %>
+
+
+            <button
+                class="nav-link"
+                data-tab="requests-tab"
+                type="button"
+            >
+                <span>✉</span>
+                Requests
+            </button>
+
+
+            <button
+                class="nav-link"
+                data-tab="upcoming-tab"
+                type="button"
+            >
+                <span>◷</span>
+                Upcoming Sessions
+            </button>
+
+
+            <button
+                class="nav-link"
+                data-tab="past-tab"
+                type="button"
+            >
+                <span>✓</span>
+                Past Sessions
+            </button>
+
+
+            <% if (profile.role === "tutor") { %>
+
+                <button
+                    class="nav-link"
+                    data-tab="hours-tab"
+                    type="button"
+                >
+                    <span>★</span>
+                    Volunteer Hours
+                </button>
+
+            <% } %>
+
+
+            <button
+                class="nav-link"
+                data-tab="resources-tab"
+                type="button"
+            >
+                <span>▣</span>
+                Resources
+            </button>
+
+
+            <button
+                class="nav-link"
+                data-tab="profile-tab"
+                type="button"
+            >
+                <span>●</span>
+                Profile
+            </button>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <a href="/" class="sidebar-home">
+                ← Home
+            </a>
+
+        </div>
+
+    </aside>

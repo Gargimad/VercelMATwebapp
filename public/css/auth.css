@@ -317,6 +317,16 @@ body {
   padding-top: 70px;
 }
 
+.signup-subtitle {
+  margin: -17px 0 22px;
+
+  color: #333333;
+
+  font-family: "DM Serif Text", serif;
+  font-size: 1rem;
+  text-align: center;
+}
+
 
 /* =========================
    SIGNUP FORM INPUTS

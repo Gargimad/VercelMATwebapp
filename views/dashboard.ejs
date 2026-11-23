@@ -22,129 +22,7 @@
 
 <body>
 
-    <!-- =====================================================
-         SIDEBAR
-    ====================================================== -->
-
-    <aside class="sidebar">
-
-        <div class="sidebar-logo">
-            <img
-                src="/images/logo.png"
-                alt="JCHS Math Tutoring"
-                onerror="this.style.display='none'"
-            >
-
-            <div class="sidebar-title">
-                <span>JCHS</span>
-                <span>Math Tutoring</span>
-            </div>
-        </div>
-
-
-        <nav class="sidebar-nav">
-
-            <button
-                class="nav-link active"
-                data-tab="dashboard-tab"
-                type="button"
-            >
-                <span>⌂</span>
-                Dashboard
-            </button>
-
-
-            <% if (profile.role === "tutee") { %>
-
-                <button
-                    class="nav-link"
-                    data-tab="find-tutor-tab"
-                    type="button"
-                >
-                    <span>⌕</span>
-                    Find a Tutor
-                </button>
-
-            <% } %>
-
-
-            <button
-                class="nav-link"
-                data-tab="requests-tab"
-                type="button"
-            >
-                <span>✉</span>
-                Requests
-            </button>
-
-
-            <button
-                class="nav-link"
-                data-tab="upcoming-tab"
-                type="button"
-            >
-                <span>◷</span>
-                Upcoming Sessions
-            </button>
-
-
-            <button
-                class="nav-link"
-                data-tab="past-tab"
-                type="button"
-            >
-                <span>✓</span>
-                Past Sessions
-            </button>
-
-
-            <% if (profile.role === "tutor") { %>
-
-                <button
-                    class="nav-link"
-                    data-tab="hours-tab"
-                    type="button"
-                >
-                    <span>★</span>
-                    Volunteer Hours
-                </button>
-
-            <% } %>
-
-
-            <button
-                class="nav-link"
-                data-tab="resources-tab"
-                type="button"
-            >
-                <span>▣</span>
-                Resources
-            </button>
-
-
-            <button
-                class="nav-link"
-                data-tab="profile-tab"
-                type="button"
-            >
-                <span>●</span>
-                Profile
-            </button>
-
-        </nav>
-
-
-        <div class="sidebar-bottom">
-
-            <a href="/" class="sidebar-home">
-                ← Home
-            </a>
-
-        </div>
-
-    </aside>
-
-
+<%- include("partials/dashboard-sidebar") %>
 
     <!-- =====================================================
          MAIN CONTENT
@@ -295,6 +173,14 @@
                                     class="btn-secondary"
                                 >
                                     🎲 Spin for Me
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="broadcastMatchBtn"
+                                    class="btn-secondary"
+                                >
+                                    Ask any tutor to match
                                 </button>
 
                             </div>
@@ -560,6 +446,120 @@
         <% } %>
 
 
+        <% if (profile.role === "tutee") { %>
+
+            <section
+                id="match-tab"
+                class="dashboard-tab"
+            >
+
+                <div class="page-heading">
+                    <p class="eyebrow">TUTOR MATCH</p>
+                    <h2>Let tutors find you.</h2>
+                    <p>
+                        Share the subject you need help with. A tutor who teaches it
+                        can accept your request.
+                    </p>
+                </div>
+
+                <div class="dashboard-section">
+                    <label for="matchSubject" class="request-note-label">
+                        Subject
+                    </label>
+                    <select id="matchSubject" class="form-select">
+                        <option value="">Select a subject</option>
+                        <option value="algebra-1">Algebra I</option>
+                        <option value="geometry">Geometry</option>
+                        <option value="algebra-2">Algebra II</option>
+                        <option value="precalculus">Precalculus</option>
+                        <option value="calculus-ab">AP Calculus AB</option>
+                        <option value="calculus-bc">AP Calculus BC</option>
+                        <option value="statistics">AP Statistics</option>
+                        <option value="other">Other</option>
+                    </select>
+
+                    <label for="matchMessage" class="request-note-label">
+                        What would you like help with? <span>(optional)</span>
+                    </label>
+                    <textarea
+                        id="matchMessage"
+                        class="request-note"
+                        maxlength="500"
+                        placeholder="Share a little about what you are working on."
+                    ></textarea>
+
+                    <div class="request-modal-actions">
+                        <button
+                            type="button"
+                            id="matchSubmitBtn"
+                            class="btn-primary"
+                        >
+                            Send Match Request
+                        </button>
+                        <button
+                            type="button"
+                            id="cancelBroadcastBtn"
+                            class="btn-secondary"
+                            style="display: none;"
+                        >
+                            Cancel Match Request
+                        </button>
+                    </div>
+
+                    <p id="matchStatus" class="request-subject" aria-live="polite"></p>
+                </div>
+
+            </section>
+
+        <% } %>
+
+        <% if (profile.role === "tutor") { %>
+
+            <section
+                id="students-tab"
+                class="dashboard-tab"
+            >
+
+                <div class="page-heading">
+                    <p class="eyebrow">AVAILABLE MATCHES</p>
+                    <h2>Students looking for help</h2>
+                    <p>
+                        Match with a student requesting help in a subject you teach.
+                    </p>
+                </div>
+
+                <div class="find-tutor-controls">
+                    <label for="studentSubjectFilter">Filter by subject</label>
+                    <select id="studentSubjectFilter" class="form-select">
+                        <option value="">All subjects I teach</option>
+                        <option value="algebra-1">Algebra I</option>
+                        <option value="geometry">Geometry</option>
+                        <option value="algebra-2">Algebra II</option>
+                        <option value="precalculus">Precalculus</option>
+                        <option value="calculus-ab">AP Calculus AB</option>
+                        <option value="calculus-bc">AP Calculus BC</option>
+                        <option value="statistics">AP Statistics</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button
+                        type="button"
+                        id="refreshStudentsBtn"
+                        class="btn-secondary"
+                    >
+                        Refresh
+                    </button>
+                </div>
+
+                <div id="openMatches" class="requests-list">
+                    <div class="empty-state">
+                        <p>Loading available students...</p>
+                    </div>
+                </div>
+
+            </section>
+
+        <% } %>
+
 
         <!-- =================================================
              REQUESTS TAB
@@ -724,7 +724,7 @@
 
                 <div class="hours-card">
 
-                    <div class="hours-number">
+                    <div id="volunteerHoursNumber" class="hours-number">
                         0
                     </div>
 
@@ -886,111 +886,24 @@
 
 
 
-    <!-- =====================================================
-         REQUEST MODAL
-    ====================================================== -->
-
-    <div
-        id="requestModal"
-        class="request-modal"
-        aria-hidden="true"
-    >
-
-        <div
-            class="request-modal-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="requestModalTitle"
-        >
-
-            <button
-                type="button"
-                class="request-modal-close"
-                onclick="closeRequestModal()"
-                aria-label="Close"
-            >
-                ×
-            </button>
-
-
-            <p class="eyebrow">
-                TUTORING REQUEST
-            </p>
-
-
-            <h2 id="requestModalTitle">
-                Request help from
-                <span id="requestTutorName"></span>
-            </h2>
-
-
-            <p class="request-subject">
-                Subject:
-                <strong id="requestSubjectName"></strong>
-            </p>
-
-
-            <label
-                for="requestNote"
-                class="request-note-label"
-            >
-                Add a note
-                <span>(optional)</span>
-            </label>
-
-
-            <textarea
-                id="requestNote"
-                class="request-note"
-                placeholder="Tell your tutor what you'd like help with..."
-                maxlength="500"
-            ></textarea>
-
-
-            <p class="request-note-hint">
-                A short note can help your tutor understand
-                what you need before they accept.
-            </p>
-
-
-            <div class="request-modal-actions">
-
-                <button
-                    type="button"
-                    class="btn-secondary"
-                    onclick="closeRequestModal()"
-                >
-                    Cancel
-                </button>
-
-
-                <button
-                    type="button"
-                    id="sendRequestBtn"
-                    class="btn-primary"
-                    onclick="submitTutorRequest()"
-                >
-                    Send Request
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
+<%- include("partials/dashboard-modals") %>
 
     <!-- =====================================================
          JAVASCRIPT VARIABLES
     ====================================================== -->
 
     <script>
-        const CURRENT_USER_ID = "<%= profile.id %>";
-        const CURRENT_USER_ROLE = "<%= profile.role %>";
+        const CURRENT_USER_ID = <%- JSON.stringify(profile.id) %>;
+        const CURRENT_USER_ROLE = <%- JSON.stringify(profile.role) %>;
     </script>
 
     <script src="/js/dashboard.js"></script>
+    <script src="/js/dashboard-matches.js"></script>
+    <script src="/js/dashboard-tutors.js"></script>
+    <script src="/js/dashboard-requests.js"></script>
+    <script src="/js/dashboard-sessions.js"></script>
+    <script src="/js/dashboard-scheduling.js"></script>
+    <script src="/js/dashboard-utils.js"></script>
 
 </body>
 

@@ -33,6 +33,21 @@ const roleInput =
         "role"
     );
 
+const roleSelector =
+    document.getElementById(
+        "role-selector"
+    );
+
+const signupTitle =
+    document.getElementById(
+        "title"
+    );
+
+const signupSubtitle =
+    document.getElementById(
+        "signup-subtitle"
+    );
+
 const tutorSection =
     document.getElementById(
         "tutor-section"
@@ -128,6 +143,28 @@ if (tuteeButton) {
         }
     );
 
+}
+
+if (roleInput && roleSelector) {
+    const requestedRole =
+        new URLSearchParams(window.location.search).get("role");
+
+    if (requestedRole === "tutee" || requestedRole === "tutor") {
+        roleSelector.style.display = "none";
+        selectRole(requestedRole);
+
+        if (signupTitle) {
+            signupTitle.textContent =
+                requestedRole === "tutee"
+                    ? "Find a Tutor!"
+                    : "Become a Tutor!";
+        }
+
+        if (signupSubtitle) {
+            signupSubtitle.textContent =
+                "Fill out this information to get you all set up.";
+        }
+    }
 }
 
 

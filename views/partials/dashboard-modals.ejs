@@ -1,0 +1,324 @@
+    <!-- =====================================================
+         REQUEST MODAL
+    ====================================================== -->
+
+    <div
+        id="requestModal"
+        class="request-modal"
+        aria-hidden="true"
+    >
+
+        <div
+            class="request-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="requestModalTitle"
+        >
+
+            <button
+                type="button"
+                class="request-modal-close"
+                onclick="closeRequestModal()"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+
+            <p class="eyebrow">
+                TUTORING REQUEST
+            </p>
+
+
+            <h2 id="requestModalTitle">
+                Request help from
+                <span id="requestTutorName"></span>
+            </h2>
+
+
+            <p class="request-subject">
+                Subject:
+                <strong id="requestSubjectName"></strong>
+            </p>
+
+
+            <label
+                for="requestNote"
+                class="request-note-label"
+            >
+                Add a note
+                <span>(optional)</span>
+            </label>
+
+
+            <textarea
+                id="requestNote"
+                class="request-note"
+                placeholder="Tell your tutor what you'd like help with..."
+                maxlength="500"
+            ></textarea>
+
+
+            <p class="request-note-hint">
+                A short note can help your tutor understand
+                what you need before they accept.
+            </p>
+
+
+            <div class="request-modal-actions">
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="closeRequestModal()"
+                >
+                    Cancel
+                </button>
+
+
+                <button
+                    type="button"
+                    id="sendRequestBtn"
+                    class="btn-primary"
+                    onclick="submitTutorRequest()"
+                >
+                    Send Request
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- =====================================================
+        SCHEDULE SESSION MODAL
+    ====================================================== -->
+
+    <div
+        id="scheduleModal"
+        class="request-modal"
+        aria-hidden="true"
+    >
+        <div
+            class="request-modal-card schedule-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="scheduleModalTitle"
+        >
+
+            <button
+                type="button"
+                class="request-modal-close"
+                onclick="closeScheduleModal()"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+            <p class="eyebrow">
+                SCHEDULE SESSION
+            </p>
+
+            <h2 id="scheduleModalTitle">
+                Plan your tutoring session
+            </h2>
+
+            <p id="schedulePartnerText" class="request-subject"></p>
+
+            <input
+                type="hidden"
+                id="scheduleRequestId"
+            >
+
+            <!-- DATE -->
+
+            <label
+                for="scheduleDate"
+                class="request-note-label"
+            >
+                Date
+            </label>
+
+            <input
+                type="date"
+                id="scheduleDate"
+                class="form-select"
+            >
+
+
+            <!-- TIME TYPE -->
+
+            <label
+                for="scheduleMeetingType"
+                class="request-note-label"
+            >
+                When would you like to meet?
+            </label>
+
+            <select
+                id="scheduleMeetingType"
+                class="form-select"
+            >
+                <option value="">
+                    Select a time
+                </option>
+
+                <option value="flex">
+                    Flex
+                </option>
+
+                <option value="3rd_lunch">
+                    3rd Lunch
+                </option>
+
+                <option value="4th_lunch">
+                    4th Lunch
+                </option>
+
+                <option value="5th_lunch">
+                    5th Lunch
+                </option>
+
+                <option value="before_school">
+                    Before School — 7:45–8:12 AM
+                </option>
+
+                <option value="after_school">
+                    After School — 3:30–4:30 PM
+                </option>
+
+                <option value="other">
+                    Other
+                </option>
+            </select>
+
+
+            <!-- CUSTOM TIME -->
+
+            <div id="customScheduleFields" style="display:none;">
+
+                <label
+                    for="scheduleStartTime"
+                    class="request-note-label"
+                >
+                    Start Time
+                </label>
+
+                <input
+                    type="time"
+                    id="scheduleStartTime"
+                    class="form-select"
+                >
+
+                <label
+                    for="scheduleEndTime"
+                    class="request-note-label"
+                >
+                    End Time
+                </label>
+
+                <input
+                    type="time"
+                    id="scheduleEndTime"
+                    class="form-select"
+                >
+
+            </div>
+
+
+            <!-- DURATION -->
+
+            <label
+                for="scheduleDuration"
+                class="request-note-label"
+            >
+                Duration
+            </label>
+
+            <select
+                id="scheduleDuration"
+                class="form-select"
+            >
+                <option value="0.5">
+                    30 minutes
+                </option>
+
+                <option value="1" selected>
+                    1 hour
+                </option>
+
+                <option value="1.5">
+                    1.5 hours
+                </option>
+
+                <option value="2">
+                    2 hours
+                </option>
+            </select>
+
+
+            <!-- LOCATION -->
+
+            <label
+                for="scheduleLocation"
+                class="request-note-label"
+            >
+                Location
+            </label>
+
+            <input
+                type="text"
+                id="scheduleLocation"
+                class="form-select"
+                placeholder="Library, classroom, online, etc."
+                maxlength="200"
+            >
+
+
+            <!-- NOTES -->
+
+            <label
+                for="scheduleNotes"
+                class="request-note-label"
+            >
+                Notes
+                <span>(optional)</span>
+            </label>
+
+            <textarea
+                id="scheduleNotes"
+                class="request-note"
+                placeholder="Anything your tutor/tutee should know?"
+                maxlength="500"
+            ></textarea>
+
+
+            <p class="request-note-hint">
+                Scheduling sends a proposal to the other person.
+                They can accept, decline, or suggest a new time.
+            </p>
+
+
+            <div class="request-modal-actions">
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="closeScheduleModal()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    id="submitScheduleBtn"
+                    class="btn-primary"
+                    onclick="submitSchedule()"
+                >
+                    Send Schedule Proposal
+                </button>
+
+            </div>
+
+        </div>
+    </div>

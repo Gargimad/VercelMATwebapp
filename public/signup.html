@@ -38,6 +38,10 @@
         Create Your Account
       </h2>
 
+      <p id="signup-subtitle" class="signup-subtitle">
+        Fill out this information to get you all set up.
+      </p>
+
       <!-- Alert Messages -->
       <div id="alert-container"></div>
 
@@ -79,34 +83,36 @@
              ROLE TOGGLE
         ========================== -->
 
-        <p class="role-question">
-          I am signing up as a...
-        </p>
+        <div id="role-selector">
+          <p class="role-question">
+            I am signing up as a...
+          </p>
 
-        <div
-          class="role-toggle"
-          role="group"
-          aria-label="Select your role"
-        >
-
-          <button
-            type="button"
-            class="role-option"
-            id="tutee-btn"
-            data-role="tutee"
+          <div
+            class="role-toggle"
+            role="group"
+            aria-label="Select your role"
           >
-            Tutee
-          </button>
 
-          <button
-            type="button"
-            class="role-option"
-            id="tutor-btn"
-            data-role="tutor"
-          >
-            Tutor
-          </button>
+            <button
+              type="button"
+              class="role-option"
+              id="tutee-btn"
+              data-role="tutee"
+            >
+              Tutee
+            </button>
 
+            <button
+              type="button"
+              class="role-option"
+              id="tutor-btn"
+              data-role="tutor"
+            >
+              Tutor
+            </button>
+
+          </div>
         </div>
 
         <input
