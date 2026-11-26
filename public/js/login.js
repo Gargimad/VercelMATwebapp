@@ -33,6 +33,11 @@ const roleInput =
         "role"
     );
 
+const signupFields =
+    document.getElementById(
+        "signup-fields"
+    );
+
 const roleSelector =
     document.getElementById(
         "role-selector"
@@ -58,17 +63,55 @@ const tuteeSection =
         "tutee-section"
     );
 
+const loginRoleInput =
+    document.getElementById(
+        "login-role"
+    );
+
+const loginTutorButton =
+    document.getElementById(
+        "login-tutor-btn"
+    );
+
+const loginTuteeButton =
+    document.getElementById(
+        "login-tutee-btn"
+    );
+
+const loginFields =
+    document.getElementById(
+        "login-fields"
+    );
+
+const loginSignupLink =
+    document.getElementById(
+        "login-signup-link"
+    );
+
+const signupBackLoginLink =
+    document.getElementById(
+        "signup-back-login"
+    );
+
+const signupAccountLoginLink =
+    document.getElementById(
+        "signup-account-login"
+    );
+
 
 function selectRole(
     role
 ) {
 
-    if (!roleInput) {
+    const selectedRoleInput =
+        roleInput || loginRoleInput;
+
+    if (!selectedRoleInput) {
         return;
     }
 
 
-    roleInput.value =
+    selectedRoleInput.value =
         role;
 
 
@@ -77,6 +120,10 @@ function selectRole(
         tutorButton.classList.toggle(
             "active",
             role === "tutor"
+        );
+        tutorButton.setAttribute(
+            "aria-pressed",
+            String(role === "tutor")
         );
 
     }
@@ -88,7 +135,33 @@ function selectRole(
             "active",
             role === "tutee"
         );
+        tuteeButton.setAttribute(
+            "aria-pressed",
+            String(role === "tutee")
+        );
 
+    }
+
+    if (loginTutorButton) {
+        loginTutorButton.classList.toggle(
+            "active",
+            role === "tutor"
+        );
+        loginTutorButton.setAttribute(
+            "aria-pressed",
+            String(role === "tutor")
+        );
+    }
+
+    if (loginTuteeButton) {
+        loginTuteeButton.classList.toggle(
+            "active",
+            role === "tutee"
+        );
+        loginTuteeButton.setAttribute(
+            "aria-pressed",
+            String(role === "tutee")
+        );
     }
 
 
@@ -109,6 +182,53 @@ function selectRole(
             role === "tutee"
         );
 
+    }
+
+    if (signupFields) {
+        signupFields.hidden = false;
+    }
+
+    if (signupTitle) {
+        signupTitle.textContent =
+            role === "tutee"
+                ? "Let's find you a tutor"
+                : "Become a Tutor!";
+    }
+
+    if (loginFields) {
+        loginFields.hidden = false;
+    }
+
+    if (loginRoleInput) {
+        signupTitle.textContent =
+            role === "tutee"
+                ? "Tutee Log In"
+                : "Tutor Log In";
+    }
+
+    if (submitButton && signupFields) {
+        submitButton.textContent =
+            role === "tutee"
+                ? "Find a Tutor"
+                : "Create Account";
+    }
+
+    const roleQuery =
+        `?role=${encodeURIComponent(role)}`;
+
+    if (loginSignupLink) {
+        loginSignupLink.href =
+            `/signup${roleQuery}`;
+    }
+
+    if (signupBackLoginLink) {
+        signupBackLoginLink.href =
+            `/login${roleQuery}`;
+    }
+
+    if (signupAccountLoginLink) {
+        signupAccountLoginLink.href =
+            `/login${roleQuery}`;
     }
 
 }
@@ -145,6 +265,20 @@ if (tuteeButton) {
 
 }
 
+if (loginTutorButton) {
+    loginTutorButton.addEventListener(
+        "click",
+        () => selectRole("tutor")
+    );
+}
+
+if (loginTuteeButton) {
+    loginTuteeButton.addEventListener(
+        "click",
+        () => selectRole("tutee")
+    );
+}
+
 if (roleInput && roleSelector) {
     const requestedRole =
         new URLSearchParams(window.location.search).get("role");
@@ -156,7 +290,7 @@ if (roleInput && roleSelector) {
         if (signupTitle) {
             signupTitle.textContent =
                 requestedRole === "tutee"
-                    ? "Find a Tutor!"
+                    ? "Let's find you a tutor"
                     : "Become a Tutor!";
         }
 
@@ -164,6 +298,15 @@ if (roleInput && roleSelector) {
             signupSubtitle.textContent =
                 "Fill out this information to get you all set up.";
         }
+    }
+}
+
+if (loginRoleInput) {
+    const requestedRole =
+        new URLSearchParams(window.location.search).get("role");
+
+    if (requestedRole === "tutee" || requestedRole === "tutor") {
+        selectRole(requestedRole);
     }
 }
 
@@ -233,7 +376,9 @@ if (form) {
 
                 submitButton.textContent =
                     isSignup
-                        ? "Create Account"
+                        ? document.getElementById("role")?.value === "tutee"
+                            ? "Find a Tutor"
+                            : "Create Account"
                         : "Log In";
 
             }
@@ -433,6 +578,18 @@ async function signup() {
 
 async function login() {
 
+    const role =
+        document.getElementById(
+            "login-role"
+        )?.value;
+
+    if (role !== "tutor" && role !== "tutee") {
+        throw new Error(
+            "Please choose whether you are logging in as a tutor or tutee."
+        );
+    }
+
+
     const studentId =
         document.getElementById(
             "student-id"
@@ -479,6 +636,14 @@ async function login() {
             "Unable to log in."
         );
 
+    }
+
+    if (!result.profile || result.profile.role !== role) {
+        throw new Error(
+            result.profile?.role
+                ? `This Student ID is registered as a ${result.profile.role}. Please choose the matching role.`
+                : "Unable to identify this account's role."
+        );
     }
 
 

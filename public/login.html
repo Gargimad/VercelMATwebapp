@@ -35,7 +35,7 @@
 
       <!-- Page Title -->
       <h2 id="title">
-        Enter your Student ID
+        Who are you logging in as?
       </h2>
 
       <!-- Alert Messages -->
@@ -44,22 +44,48 @@
       <!-- Login Form -->
       <form id="auth-form">
 
-        <input
-          type="text"
-          id="student-id"
-          placeholder="Student ID"
-          aria-label="Student ID"
-          autocomplete="off"
-          required
+        <div
+          id="login-role-selector"
+          class="role-selector"
         >
+          <p class="role-question">
+            Choose your role to continue
+          </p>
 
-        <button
-          type="submit"
-          id="submit-btn"
-          class="btn-primary"
-        >
-          Log In
-        </button>
+          <div
+            class="role-toggle"
+            role="group"
+            aria-label="Choose your role"
+          >
+            <button type="button" class="role-option" id="login-tutee-btn" aria-pressed="false">
+              Tutee
+            </button>
+            <button type="button" class="role-option" id="login-tutor-btn" aria-pressed="false">
+              Tutor
+            </button>
+          </div>
+        </div>
+
+        <input type="hidden" id="login-role" name="role">
+
+        <div id="login-fields" hidden>
+          <input
+            type="text"
+            id="student-id"
+            placeholder="Student ID"
+            aria-label="Student ID"
+            autocomplete="off"
+            required
+          >
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="btn-primary"
+          >
+            Log In
+          </button>
+        </div>
 
       </form>
 
@@ -69,7 +95,7 @@
           Don't have an account?
         </span>
 
-        <a href="signup.html" class="toggle-link">
+        <a href="/signup" id="login-signup-link" class="toggle-link">
           Sign Up
         </a>
       </p>

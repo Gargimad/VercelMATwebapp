@@ -175,6 +175,23 @@ body {
   align-items: center;
 }
 
+#login-fields:not([hidden]),
+#signup-fields:not([hidden]) {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.role-selector {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 
 /* =========================
    LOGIN STUDENT ID

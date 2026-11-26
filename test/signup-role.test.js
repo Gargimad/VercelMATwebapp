@@ -35,6 +35,7 @@ function loadSignupForRole(role) {
         "tutee-btn",
         "role",
         "role-selector",
+        "signup-fields",
         "title",
         "signup-subtitle",
         "tutor-section",
@@ -46,6 +47,7 @@ function loadSignupForRole(role) {
             classList: createClassList(),
             style: {},
             addEventListener() {},
+            setAttribute() {},
             textContent: ""
         });
     }
@@ -71,6 +73,55 @@ function loadSignupForRole(role) {
     return elements;
 }
 
+function loadLogin() {
+    const elements = new Map();
+    const ids = [
+        "auth-form",
+        "alert-container",
+        "submit-btn",
+        "title",
+        "login-role",
+        "login-tutor-btn",
+        "login-tutee-btn",
+        "login-fields",
+        "login-signup-link"
+    ];
+
+    for (const id of ids) {
+        elements.set(id, {
+            classList: createClassList(),
+            style: {},
+            hidden: id === "login-fields",
+            listeners: {},
+            addEventListener(event, callback) {
+                this.listeners[event] = callback;
+            },
+            setAttribute() {},
+            textContent: ""
+        });
+    }
+
+    const document = {
+        getElementById(id) {
+            return elements.get(id) || null;
+        }
+    };
+
+    const context = vm.createContext({
+        document,
+        window: { location: { search: "" } },
+        URLSearchParams
+    });
+
+    vm.runInContext(
+        fs.readFileSync(signupScript, "utf8"),
+        context,
+        { filename: signupScript }
+    );
+
+    return elements;
+}
+
 test("landing page opens the matching role-specific signup form", () => {
     const landing = fs.readFileSync(landingHtml, "utf8");
 
@@ -80,7 +131,7 @@ test("landing page opens the matching role-specific signup form", () => {
 
 test("role-specific signup hides role selection and shows the matching form", async t => {
     for (const [role, heading, shownSection, hiddenSection] of [
-        ["tutee", "Find a Tutor!", "tutee-section", "tutor-section"],
+        ["tutee", "Let's find you a tutor", "tutee-section", "tutor-section"],
         ["tutor", "Become a Tutor!", "tutor-section", "tutee-section"]
     ]) {
         await t.test(role, () => {
@@ -89,6 +140,11 @@ test("role-specific signup hides role selection and shows the matching form", as
             assert.equal(elements.get("role").value, role);
             assert.equal(elements.get("role-selector").style.display, "none");
             assert.equal(elements.get("title").textContent, heading);
+            assert.equal(
+                elements.get("submit-btn").textContent,
+                role === "tutee" ? "Find a Tutor" : "Create Account"
+            );
+            assert.equal(elements.get("signup-fields").hidden, false);
             assert.equal(
                 elements.get("signup-subtitle").textContent,
                 "Fill out this information to get you all set up."
@@ -110,4 +166,33 @@ test("signup form includes the onboarding explanation", () => {
 
     assert.match(signup, /id="signup-subtitle"/);
     assert.match(signup, /Fill out this information to get you all set up\./);
+});
+
+test("login asks for a role before showing the Student ID form", () => {
+    const login = fs.readFileSync(
+        path.join(__dirname, "..", "public", "login.html"),
+        "utf8"
+    );
+
+    assert.match(login, /id="login-role-selector"/);
+    assert.match(login, /id="login-role" name="role"/);
+    assert.match(login, /id="login-fields" hidden/);
+    assert.ok(
+        login.indexOf('id="login-role-selector"') <
+        login.indexOf('id="login-fields"')
+    );
+});
+
+test("choosing a login role reveals the form and keeps signup role-specific", () => {
+    const elements = loadLogin();
+
+    elements.get("login-tutee-btn").listeners.click();
+
+    assert.equal(elements.get("login-role").value, "tutee");
+    assert.equal(elements.get("login-fields").hidden, false);
+    assert.equal(elements.get("title").textContent, "Tutee Log In");
+    assert.equal(
+        elements.get("login-signup-link").href,
+        "/signup?role=tutee"
+    );
 });

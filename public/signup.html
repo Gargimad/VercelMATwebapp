@@ -29,13 +29,13 @@
     <div class="card signup-card">
 
       <!-- Back to Login -->
-      <a href="login.html" class="back-button">
+      <a href="/login" id="signup-back-login" class="back-button">
         Back to Login
       </a>
 
       <!-- Title -->
       <h2 id="title">
-        Create Your Account
+        Choose your role to get started
       </h2>
 
       <p id="signup-subtitle" class="signup-subtitle">
@@ -47,6 +47,50 @@
 
       <form id="auth-form">
 
+        <!-- =========================
+             ROLE SELECTION
+        ========================== -->
+
+        <div id="role-selector" class="role-selector">
+          <p class="role-question">
+            I am signing up as a...
+          </p>
+
+          <div
+            class="role-toggle"
+            role="group"
+            aria-label="Select your role"
+          >
+            <button
+              type="button"
+              class="role-option"
+              id="tutee-btn"
+              data-role="tutee"
+              aria-pressed="false"
+            >
+              Tutee
+            </button>
+
+            <button
+              type="button"
+              class="role-option"
+              id="tutor-btn"
+              data-role="tutor"
+              aria-pressed="false"
+            >
+              Tutor
+            </button>
+          </div>
+        </div>
+
+        <input
+          type="hidden"
+          id="role"
+          name="role"
+          required
+        >
+
+        <div id="signup-fields" hidden>
         <!-- =========================
              BASIC INFORMATION
         ========================== -->
@@ -75,50 +119,6 @@
           class="form-input"
           placeholder="Student ID"
           autocomplete="off"
-          required
-        >
-
-
-        <!-- =========================
-             ROLE TOGGLE
-        ========================== -->
-
-        <div id="role-selector">
-          <p class="role-question">
-            I am signing up as a...
-          </p>
-
-          <div
-            class="role-toggle"
-            role="group"
-            aria-label="Select your role"
-          >
-
-            <button
-              type="button"
-              class="role-option"
-              id="tutee-btn"
-              data-role="tutee"
-            >
-              Tutee
-            </button>
-
-            <button
-              type="button"
-              class="role-option"
-              id="tutor-btn"
-              data-role="tutor"
-            >
-              Tutor
-            </button>
-
-          </div>
-        </div>
-
-        <input
-          type="hidden"
-          id="role"
-          name="role"
           required
         >
 
@@ -357,6 +357,8 @@
           Create Account
         </button>
 
+        </div>
+
       </form>
 
 
@@ -368,7 +370,8 @@
         </span>
 
         <a
-          href="login.html"
+          href="/login"
+          id="signup-account-login"
           class="toggle-link"
         >
           Log In
