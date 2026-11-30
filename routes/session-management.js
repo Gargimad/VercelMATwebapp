@@ -78,6 +78,48 @@ app.get(
     })
 );
 
+app.get(
+    "/api/tutor-tutees/:tutorId",
+    handle("GET /api/tutor-tutees", async (req, res) => {
+        const { tutorId } = req.params;
+        const { data: relationships, error: relationshipError } =
+            await supabaseAdmin
+                .from("tutee_tutors")
+                .select("tutee_id")
+                .eq("tutor_id", tutorId)
+                .eq("active", true);
+
+        if (relationshipError) {
+            console.error("Get tutor tutees error:", relationshipError);
+            return res.status(500).json({
+                error: "Unable to load your tutees."
+            });
+        }
+
+        const tuteeIds = (relationships || []).map(row => row.tutee_id);
+        if (tuteeIds.length === 0) {
+            return res.json([]);
+        }
+
+        const { data: tutees, error: tuteesError } =
+            await supabaseAdmin
+                .from("profiles")
+                .select("id, first_name, last_name, student_id")
+                .in("id", tuteeIds)
+                .eq("role", "tutee")
+                .order("first_name", { ascending: true });
+
+        if (tuteesError) {
+            console.error("Get tutee profiles error:", tuteesError);
+            return res.status(500).json({
+                error: "Unable to load your tutees."
+            });
+        }
+
+        res.json(tutees || []);
+    })
+);
+
 
 // ============================================================
 // GET USER SESSIONS

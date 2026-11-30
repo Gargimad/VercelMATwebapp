@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find a Tutor - JCHS Math Tutoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=Rowdies:wght@300;400;700&display=swap"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/css/tutor-match.css">
+    <script defer src="/js/tutor-match.js"></script>
+</head>
+<body>
+    <main class="tutor-match-card">
+        <p class="eyebrow">JCHS MATH TUTORING</p>
+        <h1 id="flowHeading">Choose an Option</h1>
+        <p id="subjectLabel" class="subject-label"></p>
+
+        <div id="pageLoading" class="loading-view" role="status">
+            Loading tutor options...
+        </div>
+
+        <section id="choiceView" class="choice-view" hidden>
+            <button type="button" id="autoMatchBtn" class="choice-button primary">
+                Find Me a Tutor
+            </button>
+            <button type="button" id="chooseTutorBtn" class="choice-button secondary">
+                Choose a Tutor
+            </button>
+            <button type="button" id="broadcastBtn" class="choice-button secondary">
+                Tutor can pick me
+            </button>
+            <a id="dashboardLink" class="dashboard-link" href="#" hidden>
+                Back to dashboard
+            </a>
+        </section>
+
+        <section id="waitingView" class="waiting-view" aria-live="polite" hidden>
+            <div class="match-spinner" aria-hidden="true"></div>
+            <p id="waitingMessage">Finding a tutor with fewer verified hours...</p>
+        </section>
+
+        <section id="chooseView" class="choose-view" hidden>
+            <button type="button" id="backToChoicesBtn" class="back-link">
+                Back to choices
+            </button>
+            <p id="candidateMessage" class="candidate-message"></p>
+            <div id="tutorCandidates" class="tutor-candidates"></div>
+        </section>
+
+        <p id="matchError" class="match-error" role="alert" hidden></p>
+    </main>
+</body>
+</html>

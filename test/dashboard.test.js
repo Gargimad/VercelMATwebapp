@@ -16,6 +16,9 @@ const clientScripts = [
     "/js/dashboard-scheduling.js",
     "/js/dashboard-utils.js"
 ];
+const sessionsScript = path.join(publicScripts, "dashboard-sessions.js");
+const requestsScript = path.join(publicScripts, "dashboard-requests.js");
+const dashboardScript = path.join(publicScripts, "dashboard.js");
 
 async function renderDashboard(role) {
     const profile = {
@@ -33,11 +36,36 @@ test("tutee dashboard renders tutor search and broadcast matching", async () => 
     const html = await renderDashboard("tutee");
 
     assert.match(html, /<!DOCTYPE html>/i);
+    assert.match(html, /id="findNewTutorBtn"[^>]*>[\s\S]*?Find New Tutor/);
+    assert.doesNotMatch(html, /Let's make math/);
+    assert.doesNotMatch(html, /id="find-tutor-tab"/);
     assert.match(html, /id="match-tab"/);
     assert.match(html, /id="matchSubject"/);
     assert.match(html, /id="matchSubmitBtn"/);
     assert.match(html, /id="matchStatus"/);
+    assert.match(html, /id="currentTutorName"/);
+    assert.match(html, /id="currentTutorStudentId"/);
     assert.doesNotMatch(html, /id="students-tab"/);
+});
+
+test("Find New Tutor opens the replacement matching flow", () => {
+    const context = vm.createContext({
+        CURRENT_USER_ID: "tutee-id",
+        document: { addEventListener() {} },
+        window: { location: { href: "" } }
+    });
+
+    vm.runInContext(
+        fs.readFileSync(dashboardScript, "utf8"),
+        context,
+        { filename: "dashboard.js" }
+    );
+    vm.runInContext("navigateToTutorMatching()", context);
+
+    assert.equal(
+        context.window.location.href,
+        "/tutor-match?id=tutee-id&mode=change"
+    );
 });
 
 test("tutor dashboard renders open matches and volunteer hours", async () => {
@@ -47,7 +75,190 @@ test("tutor dashboard renders open matches and volunteer hours", async () => {
     assert.match(html, /id="openMatches"/);
     assert.match(html, /id="studentSubjectFilter"/);
     assert.match(html, /id="volunteerHoursNumber"/);
+    assert.match(html, /id="tutorTuteeCount"/);
+    assert.match(html, /id="tutorTutees"/);
+    assert.match(html, /Take up a request/);
+    assert.match(html, /Schedule a session/);
     assert.doesNotMatch(html, /id="match-tab"/);
+});
+
+test("dashboard navigation renders an accessible mobile menu trigger", async () => {
+    const html = await renderDashboard("tutee");
+
+    assert.match(html, /class="hamburger-btn"/);
+    assert.match(html, /aria-controls="dashboard-navigation"/);
+    assert.match(html, /class="sidebar-backdrop"/);
+});
+
+test("session proposals appear on the dashboard with a response action", async () => {
+    const container = { innerHTML: "" };
+    const badge = {
+        textContent: "",
+        hidden: true,
+        setAttribute(name, value) {
+            this[name] = value;
+        }
+    };
+    const context = vm.createContext({
+        CURRENT_USER_ID: "tutee-id",
+        CURRENT_USER_ROLE: "tutee",
+        document: {
+            getElementById: id =>
+                id === "scheduleProposalCount" ? badge : container
+        },
+        fetch: async () => ({
+            ok: true,
+            json: async () => [{
+                id: "session-id",
+                tutor_id: "tutor-id",
+                tutee_id: "tutee-id",
+                tutor_first_name: "Tutor",
+                tutor_last_name: "One",
+                proposed_by: "tutor-id",
+                status: "proposed",
+                scheduled_start: "2030-01-01T10:00:00.000Z",
+                subject: "Algebra",
+                notes: "Please bring my worksheet."
+            }]
+        }),
+        escapeHTML: value => String(value),
+        escapeJS: value => String(value),
+        console
+    });
+
+    vm.runInContext(
+        fs.readFileSync(sessionsScript, "utf8"),
+        context,
+        { filename: "dashboard-sessions.js" }
+    );
+    await vm.runInContext("loadDashboardSessionProposals()", context);
+
+    assert.match(container.innerHTML, /Session with\s+Tutor One/);
+    assert.match(container.innerHTML, /Accept/);
+    assert.match(container.innerHTML, /class="request-card request-card-compact"/);
+    assert.doesNotMatch(container.innerHTML, /Please bring my worksheet/);
+    assert.equal(badge.textContent, "1");
+    assert.equal(badge.hidden, false);
+    assert.equal(badge["aria-label"], "1 schedule request");
+});
+
+test("tutoring requests omit notes from their compact cards", () => {
+    const container = { innerHTML: "" };
+    const context = vm.createContext({
+        document: { getElementById: () => container },
+        escapeHTML: value => String(value),
+        escapeJS: value => String(value),
+        formatDate: () => "Today"
+    });
+
+    vm.runInContext(
+        fs.readFileSync(requestsScript, "utf8"),
+        context,
+        { filename: "dashboard-requests.js" }
+    );
+    vm.runInContext(`renderRequests([{
+        id: "request-id",
+        status: "pending",
+        message: "Please help with homework.",
+        tutee_first_name: "Student",
+        subject_name: "Algebra"
+    }], true, "tutorRequests")`, context);
+
+    assert.match(container.innerHTML, /Student requests your help/);
+    assert.match(container.innerHTML, /class="request-card request-card-compact"/);
+    assert.doesNotMatch(container.innerHTML, /Please help with homework/);
+    assert.doesNotMatch(container.innerHTML, /request-note-display/);
+});
+
+test("dashboard profile lists active tutor and tutee profiles", async () => {
+    const elements = {
+        tutorTutees: {
+            children: [],
+            replaceChildren() {
+                this.children = [];
+            },
+            append(child) {
+                this.children.push(child);
+            }
+        },
+        tutorTuteeCount: { textContent: "" },
+        currentTutorName: { textContent: "" },
+        currentTutorStudentId: { textContent: "" }
+    };
+    const context = vm.createContext({
+        CURRENT_USER_ID: "user-id",
+        document: {
+            addEventListener() {},
+            getElementById: id => elements[id] || null,
+            createElement: () => ({})
+        },
+        fetch: async url => ({
+            ok: true,
+            json: async () => url.startsWith("/api/tutor-tutees/")
+                ? [{
+                    id: "tutee-id",
+                    first_name: "Tutee",
+                    last_name: "One",
+                    student_id: "54321"
+                }]
+                : {
+                    tutor: {
+                        first_name: "Tutor",
+                        last_name: "One",
+                        student_id: "12345"
+                    }
+                }
+        }),
+        console
+    });
+
+    vm.runInContext(
+        fs.readFileSync(dashboardScript, "utf8"),
+        context,
+        { filename: "dashboard.js" }
+    );
+    await vm.runInContext("loadTutorTutees()", context);
+    await vm.runInContext("loadCurrentTutor()", context);
+
+    assert.equal(elements.tutorTuteeCount.textContent, "1");
+    assert.equal(elements.tutorTutees.children[0].textContent, "Tutee One");
+    assert.equal(elements.currentTutorName.textContent, "Tutor One");
+    assert.equal(elements.currentTutorStudentId.textContent, "12345");
+});
+
+test("tutee can confirm a session after the tutor marks it complete", async () => {
+    const container = { innerHTML: "" };
+    const context = vm.createContext({
+        CURRENT_USER_ID: "tutee-id",
+        CURRENT_USER_ROLE: "tutee",
+        document: { getElementById: () => container },
+        fetch: async () => ({
+            ok: true,
+            json: async () => [{
+                id: "session-id",
+                tutor_id: "tutor-id",
+                tutee_id: "tutee-id",
+                tutor_first_name: "Tutor",
+                tutor_last_name: "One",
+                status: "tutor_completed",
+                tutor_completed_at: "2026-11-27T10:00:00.000Z",
+                scheduled_start: "2026-11-27T09:00:00.000Z",
+                subject: "Algebra"
+            }]
+        }),
+        escapeHTML: value => String(value),
+        escapeJS: value => String(value),
+        console
+    });
+
+    vm.runInContext(
+        fs.readFileSync(sessionsScript, "utf8"),
+        context,
+        { filename: "dashboard-sessions.js" }
+    );
+    await vm.runInContext("loadUpcomingSessions()", context);
+
+    assert.match(container.innerHTML, /Confirm Session/);
 });
 
 test("dashboard loads client modules in dependency order", async () => {

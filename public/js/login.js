@@ -563,7 +563,9 @@ async function signup() {
         () => {
 
             window.location.href =
-                `/dashboard?id=${result.profile.id}`;
+                result.profile.role === "tutee"
+                    ? `/tutor-match?id=${encodeURIComponent(result.profile.id)}&subject=${encodeURIComponent(tuteeSubject)}&mode=signup`
+                    : `/dashboard?id=${encodeURIComponent(result.profile.id)}`;
 
         },
         700

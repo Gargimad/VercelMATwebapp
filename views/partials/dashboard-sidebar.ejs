@@ -2,7 +2,14 @@
          SIDEBAR
     ====================================================== -->
 
-    <aside class="sidebar">
+    <button
+        class="sidebar-backdrop"
+        type="button"
+        aria-label="Close navigation"
+        tabindex="-1"
+    ></button>
+
+    <aside class="sidebar" id="dashboard-navigation" aria-label="Dashboard navigation">
 
         <div class="sidebar-logo">
             <img
@@ -34,11 +41,11 @@
 
                 <button
                     class="nav-link"
-                    data-tab="find-tutor-tab"
+                    id="findNewTutorNav"
                     type="button"
                 >
                     <span>⌕</span>
-                    Find a Tutor
+                    Find New Tutor
                 </button>
 
             <% } %>

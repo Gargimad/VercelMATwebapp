@@ -19,6 +19,186 @@ const {
     sendTeacherVerificationEmail
 } = context;
 
+function matchingError(statusCode, message) {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+}
+
+async function loadTutorMatchingOptions(tuteeId, subjectSlug) {
+    const { data: tutee, error: tuteeError } = await supabaseAdmin
+        .from("profiles")
+        .select("id, role")
+        .eq("id", tuteeId)
+        .eq("role", "tutee")
+        .maybeSingle();
+
+    if (tuteeError) {
+        console.error("Tutor matching tutee lookup error:", tuteeError);
+        throw matchingError(500, "Unable to load your tutee profile.");
+    }
+    if (!tutee) {
+        throw matchingError(404, "Tutee profile not found.");
+    }
+
+    const {
+        data: currentRelationship,
+        error: relationshipError
+    } = await supabaseAdmin
+        .from("tutee_tutors")
+        .select("tutor_id, subject_id")
+        .eq("tutee_id", tuteeId)
+        .eq("active", true)
+        .maybeSingle();
+
+    if (relationshipError) {
+        console.error("Tutor matching relationship lookup error:", relationshipError);
+        throw matchingError(500, "Unable to load your current tutor.");
+    }
+
+    let subjectQuery = supabaseAdmin
+        .from("subjects")
+        .select("id, name, slug");
+
+    if (subjectSlug) {
+        subjectQuery = subjectQuery.eq("slug", subjectSlug);
+    } else if (currentRelationship?.subject_id) {
+        subjectQuery = subjectQuery.eq("id", currentRelationship.subject_id);
+    } else {
+        const {
+            data: tuteeSubject,
+            error: tuteeSubjectError
+        } = await supabaseAdmin
+            .from("tutee_subjects")
+            .select("subject_id")
+            .eq("tutee_id", tuteeId)
+            .limit(1)
+            .maybeSingle();
+
+        if (tuteeSubjectError) {
+            console.error("Tutee subject lookup error:", tuteeSubjectError);
+            throw matchingError(500, "Unable to load your tutoring subject.");
+        }
+        if (!tuteeSubject) {
+            throw matchingError(400, "No tutoring subject is set for this profile.");
+        }
+
+        subjectQuery = subjectQuery.eq("id", tuteeSubject.subject_id);
+    }
+
+    const { data: subject, error: subjectError } = await subjectQuery.maybeSingle();
+    if (subjectError) {
+        console.error("Tutor matching subject lookup error:", subjectError);
+        throw matchingError(500, "Unable to load the tutoring subject.");
+    }
+    if (!subject) {
+        throw matchingError(404, "The tutoring subject could not be found.");
+    }
+
+    const { data: tutorRows, error: tutorRowsError } = await supabaseAdmin
+        .from("tutor_subjects")
+        .select("tutor_id")
+        .eq("subject_id", subject.id);
+
+    if (tutorRowsError) {
+        console.error("Tutor matching subjects error:", tutorRowsError);
+        throw matchingError(500, "Unable to find tutors for this subject.");
+    }
+
+    const tutorIds = [...new Set((tutorRows || [])
+        .map(row => row.tutor_id)
+        .filter(id => id !== currentRelationship?.tutor_id))];
+
+    if (tutorIds.length === 0) {
+        return {
+            subject,
+            currentTutorId: currentRelationship?.tutor_id || null,
+            tutors: []
+        };
+    }
+
+    const { data: tutors, error: tutorsError } = await supabaseAdmin
+        .from("profiles")
+        .select("id, first_name, last_name, student_id")
+        .in("id", tutorIds)
+        .eq("role", "tutor");
+
+    if (tutorsError) {
+        console.error("Tutor matching profiles error:", tutorsError);
+        throw matchingError(500, "Unable to load tutor profiles.");
+    }
+
+    const { data: verifiedSessions, error: sessionsError } = await supabaseAdmin
+        .from("sessions")
+        .select("tutor_id, duration_hours, scheduled_start, scheduled_end")
+        .in("tutor_id", tutorIds)
+        .eq("verification_status", "approved");
+
+    if (sessionsError) {
+        console.error("Tutor matching hours error:", sessionsError);
+        throw matchingError(500, "Unable to compare tutor availability.");
+    }
+
+    const hoursByTutor = new Map();
+    (verifiedSessions || []).forEach(session => {
+        const hours = getSessionHours(session);
+        hoursByTutor.set(
+            session.tutor_id,
+            (hoursByTutor.get(session.tutor_id) || 0) + hours
+        );
+    });
+
+    return {
+        subject,
+        currentTutorId: currentRelationship?.tutor_id || null,
+        tutors: (tutors || []).map(tutor => ({
+            ...tutor,
+            volunteerHours: hoursByTutor.get(tutor.id) || 0
+        }))
+    };
+}
+
+function sendMatchingError(res, error) {
+    if (!error.statusCode || error.statusCode >= 500) {
+        console.error("Tutor matching error:", error);
+    }
+
+    return res.status(error.statusCode || 500).json({
+        error: error.message || "Unable to complete tutor matching."
+    });
+}
+
+async function saveTutorAssignment(tuteeId, tutorId, subjectId) {
+    const { error: cancelError } = await supabaseAdmin
+        .from("match_requests")
+        .update({
+            status: "cancelled",
+            updated_at: new Date().toISOString()
+        })
+        .eq("tutee_id", tuteeId)
+        .eq("status", "open");
+
+    if (cancelError) {
+        console.error("Cancel open match before assignment error:", cancelError);
+        throw matchingError(500, "Unable to finish your current tutor request.");
+    }
+
+    const { error: relationshipError } = await supabaseAdmin
+        .from("tutee_tutors")
+        .upsert({
+            tutee_id: tuteeId,
+            tutor_id: tutorId,
+            subject_id: subjectId,
+            started_at: new Date().toISOString(),
+            active: true
+        }, { onConflict: "tutee_id" });
+
+    if (relationshipError) {
+        console.error("Tutor assignment save error:", relationshipError);
+        throw matchingError(500, "Unable to save your tutor assignment.");
+    }
+}
+
 // ============================================================
 // FIND TUTORS
 // ============================================================
@@ -127,6 +307,103 @@ app.get(
 
         res.json(result);
     })
+);
+
+// ============================================================
+// FIRST SIGNUP AND TUTOR CHANGE MATCHING
+// ============================================================
+
+app.get(
+    "/api/tutor-matching/options/:tuteeId",
+    async (req, res) => {
+        try {
+            const options = await loadTutorMatchingOptions(
+                req.params.tuteeId,
+                req.query.subject
+            );
+            res.json(options);
+        } catch (error) {
+            sendMatchingError(res, error);
+        }
+    }
+);
+
+app.post(
+    "/api/tutor-matching/:tuteeId/auto",
+    async (req, res) => {
+        try {
+            const options = await loadTutorMatchingOptions(
+                req.params.tuteeId,
+                req.body?.subjectSlug
+            );
+
+            if (options.tutors.length === 0) {
+                throw matchingError(404, "No other tutors teach this subject yet.");
+            }
+
+            const lowHourTutors = options.tutors.filter(
+                tutor => tutor.volunteerHours >= 0 && tutor.volunteerHours <= 3
+            );
+            let pool = lowHourTutors;
+            let usedFallback = false;
+
+            if (pool.length === 0) {
+                const lowestHours = Math.min(
+                    ...options.tutors.map(tutor => tutor.volunteerHours)
+                );
+                pool = options.tutors.filter(
+                    tutor => tutor.volunteerHours === lowestHours
+                );
+                usedFallback = true;
+            }
+
+            const tutor = pool[Math.floor(Math.random() * pool.length)];
+            await saveTutorAssignment(
+                req.params.tuteeId,
+                tutor.id,
+                options.subject.id
+            );
+
+            res.json({ success: true, tutor, usedFallback });
+        } catch (error) {
+            sendMatchingError(res, error);
+        }
+    }
+);
+
+app.post(
+    "/api/tutor-matching/:tuteeId/choose",
+    async (req, res) => {
+        try {
+            const { tutorId, subjectSlug } = req.body || {};
+            if (!tutorId) {
+                throw matchingError(400, "Choose a tutor first.");
+            }
+
+            const options = await loadTutorMatchingOptions(
+                req.params.tuteeId,
+                subjectSlug
+            );
+            const tutor = options.tutors.find(option => option.id === tutorId);
+
+            if (!tutor) {
+                throw matchingError(
+                    400,
+                    "That tutor does not teach the selected subject or is already assigned."
+                );
+            }
+
+            await saveTutorAssignment(
+                req.params.tuteeId,
+                tutor.id,
+                options.subject.id
+            );
+
+            res.json({ success: true, tutor });
+        } catch (error) {
+            sendMatchingError(res, error);
+        }
+    }
 );
 
 
@@ -460,6 +737,51 @@ app.patch(
                 return res.status(500).json({
                     error: "Unable to update request."
                 });
+            }
+
+            if (status === "accepted") {
+                const { error: deactivateError } =
+                    await supabaseAdmin
+                    .from("tutee_tutors")
+                    .update({ active: false })
+                    .eq("tutee_id", data.tutee_id);
+
+                if (deactivateError) {
+                    console.error(
+                        "Existing tutoring relationship update error:",
+                        deactivateError
+                    );
+
+                    return res.status(500).json({
+                        error:
+                            "The request was accepted, but the previous tutor relationship could not be updated."
+                    });
+                }
+
+                const { error: relationshipError } =
+                    await supabaseAdmin
+                        .from("tutee_tutors")
+                        .upsert({
+                            tutee_id: data.tutee_id,
+                            tutor_id: data.tutor_id,
+                            subject_id: data.subject_id,
+                            started_at: new Date().toISOString(),
+                            active: true
+                        }, {
+                            onConflict: "tutee_id"
+                        });
+
+                if (relationshipError) {
+                    console.error(
+                        "Tutoring relationship creation error:",
+                        relationshipError
+                    );
+
+                    return res.status(500).json({
+                        error:
+                            "The request was accepted, but the tutor relationship could not be saved."
+                    });
+                }
             }
 
 

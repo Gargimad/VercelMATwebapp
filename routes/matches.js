@@ -58,24 +58,6 @@ app.post(
             }
 
 
-            // Already has active tutor?
-            const { data: currentTutor } =
-                await supabaseAdmin
-                    .from("tutee_tutors")
-                    .select("tutor_id")
-                    .eq("tutee_id", tuteeId)
-                    .eq("active", true)
-                    .maybeSingle();
-
-
-            if (currentTutor) {
-                return res.status(409).json({
-                    error:
-                        "You already have a current tutor."
-                });
-            }
-
-
             // Prevent multiple open broadcasts
             const { data: existing } =
                 await supabaseAdmin

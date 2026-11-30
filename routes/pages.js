@@ -43,6 +43,12 @@ app.get("/signup", (req, res) => {
     );
 });
 
+app.get("/tutor-match", (req, res) => {
+    res.sendFile(
+        path.join(__dirname, "public", "tutor-match.html")
+    );
+});
+
 
 app.get("/api/test-email", async (req, res) => {
     try {

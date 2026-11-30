@@ -35,9 +35,14 @@ async function loadSessions() {
 }
 
 
-async function loadUpcomingSessions() {
+async function loadDashboardSessionProposals() {
+    await loadUpcomingSessions("dashboardSessionProposals", true);
+}
 
-    const container = document.getElementById("upcomingSessions");
+
+async function loadUpcomingSessions(containerId = "upcomingSessions", proposalsOnly = false) {
+
+    const container = document.getElementById(containerId);
     if (!container) return;
 
 
@@ -53,22 +58,38 @@ async function loadUpcomingSessions() {
     const now = Date.now();
 
     const upcoming = sessions.filter(s => {
+        if (proposalsOnly) {
+            return s.status === "proposed";
+        }
 
         const isPast =
             s.scheduled_start &&
             new Date(s.scheduled_start).getTime() < now &&
-            (s.status === "completed" || s.verification_status === "approved");
+            (s.status === "verified" || s.status === "completed" ||
+                s.verification_status === "approved");
 
         return !isPast;
 
     });
+
+    if (proposalsOnly) {
+        const badge = document.getElementById("scheduleProposalCount");
+        if (badge) {
+            badge.textContent = String(upcoming.length);
+            badge.hidden = upcoming.length === 0;
+            badge.setAttribute(
+                "aria-label",
+                `${upcoming.length} schedule ${upcoming.length === 1 ? "request" : "requests"}`
+            );
+        }
+    }
 
 
     if (upcoming.length === 0) {
 
         container.innerHTML = `
             <div class="empty-state">
-                <p>No upcoming sessions yet.</p>
+                <p>${proposalsOnly ? "No new session proposals." : "No upcoming sessions yet."}</p>
             </div>
         `;
 
@@ -178,8 +199,63 @@ async function loadUpcomingSessions() {
                 </div>
             `;
 
+        } else if (session.status === "tutor_completed") {
+
+            actionsHTML = CURRENT_USER_ROLE === "tutee"
+                ? `
+                    <div class="request-actions">
+                        <span class="status pending">Completed by tutor</span>
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            onclick="confirmSession('${escapeJS(session.id)}')"
+                        >
+                            Confirm Session
+                        </button>
+                    </div>
+                `
+                : `
+                    <div class="request-actions">
+                        <span class="status pending">Waiting for tutee confirmation</span>
+                    </div>
+                `;
+
+        } else if (session.status === "awaiting_teacher_verification") {
+
+            actionsHTML = `
+                <div class="request-actions">
+                    <span class="status pending">Awaiting teacher verification</span>
+                </div>
+            `;
+
         }
 
+        if (proposalsOnly) {
+            const details = [
+                session.subject || session.meeting_label || "Math",
+                formatSessionDate(session),
+                session.location
+            ].filter(Boolean).join(" · ");
+
+            return `
+                <article class="request-card request-card-compact">
+                    <div class="request-summary">
+                        <strong>
+                            Session with
+                            ${escapeHTML(
+                                `${partnerFirst || ""} ${partnerLast || ""}`.trim()
+                                    || "your match"
+                            )}
+                        </strong>
+                        <span
+                            class="request-summary-meta"
+                            title="${escapeHTML(details)}"
+                        >${escapeHTML(details)}</span>
+                    </div>
+                    ${actionsHTML}
+                </article>
+            `;
+        }
 
         return `
             <article class="request-card">
@@ -202,7 +278,7 @@ async function loadUpcomingSessions() {
                     </div>
 
                     <span class="status ${escapeHTML(session.status || "pending")}">
-                        ${escapeHTML(session.status || "pending")}
+                        ${escapeHTML(sessionStatusLabel(session.status))}
                     </span>
 
                 </div>
@@ -212,7 +288,6 @@ async function loadUpcomingSessions() {
                 </div>
 
                 ${session.location ? `<p>Location: ${escapeHTML(session.location)}</p>` : ""}
-                ${session.notes ? `<p>Notes: ${escapeHTML(session.notes)}</p>` : ""}
 
                 ${actionsHTML}
 
@@ -221,6 +296,21 @@ async function loadUpcomingSessions() {
 
     }).join("");
 
+}
+
+
+function sessionStatusLabel(status) {
+    const labels = {
+        proposed: "Proposal",
+        scheduled: "Scheduled",
+        tutor_completed: "Tutor marked complete",
+        awaiting_teacher_verification: "Awaiting verification",
+        verified: "Verified",
+        verification_denied: "Verification denied",
+        cancelled: "Cancelled"
+    };
+
+    return labels[status] || status || "Pending";
 }
 
 
@@ -430,10 +520,12 @@ async function loadVolunteerHours() {
 
     if (CURRENT_USER_ROLE !== "tutor") return;
 
-    const numberEl =
+    const overviewNumberEl =
         document.getElementById("volunteerHoursNumber");
+    const pageNumberEl =
+        document.getElementById("volunteerHoursPageNumber");
 
-    if (!numberEl) return;
+    if (!overviewNumberEl && !pageNumberEl) return;
 
     try {
 
@@ -442,12 +534,16 @@ async function loadVolunteerHours() {
                 `/api/volunteer-hours/${encodeURIComponent(CURRENT_USER_ID)}`
             );
 
-        if (!response.ok) return;
-
+        if (!response.ok) {
+            throw new Error("Unable to load volunteer hours.");
+        }
         const data = await response.json();
 
-        numberEl.textContent =
+        const hours =
             Number(data.totalHours || 0).toFixed(2).replace(/\.?0+$/, "");
+
+        if (overviewNumberEl) overviewNumberEl.textContent = hours;
+        if (pageNumberEl) pageNumberEl.textContent = hours;
 
     } catch (error) {
 

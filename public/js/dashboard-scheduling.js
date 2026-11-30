@@ -298,6 +298,7 @@ async function submitSchedule() {
             "success"
         );
 
+        await loadDashboardSessionProposals();
         await loadUpcomingSessions();
 
         const upcomingTab =
@@ -395,6 +396,7 @@ async function respondToSession(sessionId, action) {
 
 
         await loadUpcomingSessions();
+        await loadDashboardSessionProposals();
 
     } catch (error) {
 

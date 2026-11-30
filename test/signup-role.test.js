@@ -168,6 +168,34 @@ test("signup form includes the onboarding explanation", () => {
     assert.match(signup, /Fill out this information to get you all set up\./);
 });
 
+test("tutee signup opens tutor matching before dashboard but login remains direct", () => {
+    const source = fs.readFileSync(signupScript, "utf8");
+    const signupSource = source.slice(
+        source.indexOf("async function signup()"),
+        source.indexOf("// LOGIN")
+    );
+    const loginSource = source.slice(
+        source.indexOf("async function login()"),
+        source.indexOf("// ALERT")
+    );
+
+    assert.match(signupSource, /\/tutor-match\?id=/);
+    assert.match(signupSource, /result\.profile\.role === "tutee"/);
+    assert.match(loginSource, /\/dashboard\?id=/);
+    assert.doesNotMatch(loginSource, /\/tutor-match/);
+});
+
+test("tutor matching offers automatic, chosen, and broadcast options", () => {
+    const matchPage = fs.readFileSync(
+        path.join(__dirname, "..", "public", "tutor-match.html"),
+        "utf8"
+    );
+
+    assert.match(matchPage, /id="autoMatchBtn"[^>]*>[\s\S]*?Find Me a Tutor/);
+    assert.match(matchPage, /id="chooseTutorBtn"[^>]*>[\s\S]*?Choose a Tutor/);
+    assert.match(matchPage, /id="broadcastBtn"[^>]*>[\s\S]*?Tutor can pick me/);
+});
+
 test("login asks for a role before showing the Student ID form", () => {
     const login = fs.readFileSync(
         path.join(__dirname, "..", "public", "login.html"),

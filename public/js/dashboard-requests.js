@@ -184,26 +184,10 @@ function renderRequests(requests, tutorView, containerId) {
 
             if (tutorView) {
                 heading =
-                    `${request.tutee_first_name || "A student"} requests your help with ${request.subject_name || "Math"}.`;
+                    `${request.tutee_first_name || "A student"} requests your help`;
             } else {
                 heading =
                     `Request to ${request.tutor_first_name || "your tutor"}`;
-            }
-
-
-            let noteHTML = "";
-
-            if (request.message) {
-
-                noteHTML = `
-                    <div class="request-note-display">
-                        <span class="request-note-label-small">
-                            Note from ${tutorView ? "the tutee" : "you"}
-                        </span>
-                        <p>${escapeHTML(request.message)}</p>
-                    </div>
-                `;
-
             }
 
 
@@ -270,32 +254,20 @@ function renderRequests(requests, tutorView, containerId) {
 
 
             return `
-                <article class="request-card">
-
-                    <div class="request-top">
-
-                        <div>
-                            <strong>${escapeHTML(heading)}</strong>
-
-                            <p class="request-subject-line">
-                                ${escapeHTML(request.subject_name || "Math")}
-                            </p>
-                        </div>
-
+                <article class="request-card request-card-compact">
+                    <div class="request-summary">
+                        <strong>${escapeHTML(heading)}</strong>
+                        <span class="request-subject-line">
+                            · ${escapeHTML(request.subject_name || "Math")}
+                        </span>
                         <span class="status ${escapeHTML(status)}">
                             ${escapeHTML(status)}
                         </span>
-
                     </div>
-
-                    ${noteHTML}
-
                     <div class="request-date">
                         ${formatDate(request.created_at)}
                     </div>
-
                     ${actionsHTML}
-
                 </article>
             `;
 
@@ -351,6 +323,9 @@ async function updateRequest(requestId, status) {
 
         if (CURRENT_USER_ROLE === "tutor") {
             await loadTutorRequests();
+            if (status === "accepted") {
+                await loadTutorTutees();
+            }
         } else {
             await loadTuteeRequests();
         }
