@@ -68,6 +68,52 @@ test("Find New Tutor opens the replacement matching flow", () => {
     );
 });
 
+test("dashboard opens the request scheduler for the saved tutor after matching", async () => {
+    const elements = {
+        currentTutorName: { textContent: "" },
+        currentTutorStudentId: { textContent: "" }
+    };
+    let schedulingArgs = null;
+    const context = vm.createContext({
+        CURRENT_USER_ID: "tutee-id",
+        document: {
+            addEventListener() {},
+            getElementById: id => elements[id] || null
+        },
+        fetch: async () => ({
+            ok: true,
+            json: async () => ({
+                tutor: {
+                    id: "tutor-id",
+                    first_name: "Alex",
+                    last_name: "Johnson",
+                    student_id: "54321"
+                },
+                subjectId: "geometry-id",
+                subjectName: "Geometry"
+            })
+        }),
+        openRequestModal: (...args) => {
+            schedulingArgs = args;
+        },
+        console
+    });
+
+    vm.runInContext(
+        fs.readFileSync(dashboardScript, "utf8"),
+        context,
+        { filename: "dashboard.js" }
+    );
+    await vm.runInContext("loadCurrentTutor({ openScheduling: true })", context);
+
+    assert.deepEqual(schedulingArgs, [
+        "tutor-id",
+        "Alex Johnson",
+        "geometry-id",
+        "Geometry"
+    ]);
+});
+
 test("tutor dashboard renders open matches and volunteer hours", async () => {
     const html = await renderDashboard("tutor");
 
@@ -78,7 +124,7 @@ test("tutor dashboard renders open matches and volunteer hours", async () => {
     assert.match(html, /id="tutorTuteeCount"/);
     assert.match(html, /id="tutorTutees"/);
     assert.match(html, /Take up a request/);
-    assert.match(html, /Schedule a session/);
+    assert.match(html, /Review requests/);
     assert.doesNotMatch(html, /id="match-tab"/);
 });
 
@@ -142,7 +188,7 @@ test("session proposals appear on the dashboard with a response action", async (
     assert.equal(badge["aria-label"], "1 schedule request");
 });
 
-test("tutoring requests omit notes from their compact cards", () => {
+test("tutor request cards show the student's note and proposed time", () => {
     const container = { innerHTML: "" };
     const context = vm.createContext({
         document: { getElementById: () => container },
@@ -160,14 +206,16 @@ test("tutoring requests omit notes from their compact cards", () => {
         id: "request-id",
         status: "pending",
         message: "Please help with homework.",
+        proposed_start: "2030-01-01T10:00:00.000Z",
         tutee_first_name: "Student",
         subject_name: "Algebra"
     }], true, "tutorRequests")`, context);
 
     assert.match(container.innerHTML, /Student requests your help/);
     assert.match(container.innerHTML, /class="request-card request-card-compact"/);
-    assert.doesNotMatch(container.innerHTML, /Please help with homework/);
-    assert.doesNotMatch(container.innerHTML, /request-note-display/);
+    assert.match(container.innerHTML, /Please help with homework/);
+    assert.match(container.innerHTML, /Student's note/);
+    assert.match(container.innerHTML, /Proposed:/);
 });
 
 test("dashboard profile lists active tutor and tutee profiles", async () => {

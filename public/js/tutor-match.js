@@ -84,7 +84,8 @@ async function findTutorForMe() {
             ? " There were no tutors with 0-3 verified hours, so we selected one with the fewest hours."
             : "";
         showSuccessAndReturn(
-            `You're paired with ${result.tutor.first_name} ${result.tutor.last_name}.${fallbackMessage}`
+            `You're paired with ${result.tutor.first_name} ${result.tutor.last_name}. Next, choose a first session time for your tutor to confirm.${fallbackMessage}`,
+            true
         );
     } catch (error) {
         waitingView.hidden = true;
@@ -161,7 +162,8 @@ async function chooseTutor(tutor) {
             }
         );
         showSuccessAndReturn(
-            `You're paired with ${result.tutor.first_name} ${result.tutor.last_name}.`
+            `You're paired with ${result.tutor.first_name} ${result.tutor.last_name}. Next, choose a first session time for your tutor to confirm.`,
+            true
         );
     } catch (error) {
         showError(error.message || "Unable to choose this tutor.");
@@ -215,7 +217,7 @@ function setBusy(isBusy) {
         });
 }
 
-function showSuccessAndReturn(message) {
+function showSuccessAndReturn(message, openScheduling = false) {
     choiceView.hidden = true;
     chooseView.hidden = true;
     waitingView.hidden = false;
@@ -223,7 +225,9 @@ function showSuccessAndReturn(message) {
     document.getElementById("waitingMessage").textContent = message;
     flowHeading.textContent = "Tutor match complete";
     setTimeout(() => {
-        window.location.href = `/dashboard?id=${encodeURIComponent(tuteeId)}`;
+        const scheduleQuery = openScheduling ? "&schedule=1" : "";
+        window.location.href =
+            `/dashboard?id=${encodeURIComponent(tuteeId)}${scheduleQuery}`;
     }, 900);
 }
 

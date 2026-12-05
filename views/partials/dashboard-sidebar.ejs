@@ -37,46 +37,6 @@
             </button>
 
 
-            <% if (profile.role === "tutee") { %>
-
-                <button
-                    class="nav-link"
-                    id="findNewTutorNav"
-                    type="button"
-                >
-                    <span>⌕</span>
-                    Find New Tutor
-                </button>
-
-            <% } %>
-
-            <% if (profile.role === "tutee") { %>
-
-                <button
-                    class="nav-link"
-                    data-tab="match-tab"
-                    type="button"
-                >
-                    <span>◎</span>
-                    Tutor Match
-                </button>
-
-            <% } %>
-
-            <% if (profile.role === "tutor") { %>
-
-                <button
-                    class="nav-link"
-                    data-tab="students-tab"
-                    type="button"
-                >
-                    <span>♧</span>
-                    Students Seeking Help
-                </button>
-
-            <% } %>
-
-
             <button
                 class="nav-link"
                 data-tab="requests-tab"
@@ -86,6 +46,15 @@
                 Requests
             </button>
 
+            <button
+                class="nav-link"
+                data-tab="chat-tab"
+                type="button"
+            >
+                <span>◌</span>
+                Chat
+            </button>
+
 
             <button
                 class="nav-link"
@@ -93,22 +62,36 @@
                 type="button"
             >
                 <span>◷</span>
-                Upcoming Sessions
+                Sessions
             </button>
 
-
-            <button
-                class="nav-link"
-                data-tab="past-tab"
-                type="button"
-            >
-                <span>✓</span>
-                Past Sessions
-            </button>
-
-
-            <% if (profile.role === "tutor") { %>
-
+            <details class="nav-more">
+                <summary class="nav-link">
+                    <span aria-hidden="true">⋯</span>
+                    More
+                </summary>
+                <div class="nav-submenu">
+                    <% if (profile.role === "tutee") { %>
+                        <button class="nav-link" id="findNewTutorNav" type="button">
+                            <span>⌕</span>
+                            Find a Tutor
+                        </button>
+                        <button class="nav-link" data-tab="match-tab" type="button">
+                            <span>◎</span>
+                            Tutor Match
+                        </button>
+                    <% } %>
+                    <% if (profile.role === "tutor") { %>
+                        <button class="nav-link" data-tab="students-tab" type="button">
+                            <span>♧</span>
+                            Students Seeking Help
+                        </button>
+                    <% } %>
+                    <button class="nav-link" data-tab="past-tab" type="button">
+                        <span>✓</span>
+                        Past Sessions
+                    </button>
+                    <% if (profile.role === "tutor") { %>
                 <button
                     class="nav-link"
                     data-tab="hours-tab"
@@ -117,28 +100,17 @@
                     <span>★</span>
                     Volunteer Hours
                 </button>
-
-            <% } %>
-
-
-            <button
-                class="nav-link"
-                data-tab="resources-tab"
-                type="button"
-            >
-                <span>▣</span>
-                Resources
-            </button>
-
-
-            <button
-                class="nav-link"
-                data-tab="profile-tab"
-                type="button"
-            >
-                <span>●</span>
-                Profile
-            </button>
+                    <% } %>
+                    <button class="nav-link" data-tab="resources-tab" type="button">
+                        <span>▣</span>
+                        Resources
+                    </button>
+                    <button class="nav-link" data-tab="profile-tab" type="button">
+                        <span>●</span>
+                        Profile
+                    </button>
+                </div>
+            </details>
 
         </nav>
 

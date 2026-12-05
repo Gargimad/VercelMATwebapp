@@ -105,6 +105,7 @@ function setupNavigation() {
             if (!tabId) return;
 
             switchTab(tabId);
+            button.closest(".nav-more")?.removeAttribute("open");
             closeMobileNavigation();
 
         });
@@ -128,16 +129,18 @@ function switchTab(tabId) {
     target.classList.add("active");
 
 
-    document
-        .querySelectorAll(".nav-link")
-        .forEach(link => {
+    const moreNavigation = document.querySelector(".nav-more");
+    const moreTabActive = Array.from(
+        moreNavigation?.querySelectorAll("[data-tab]") || []
+    ).some(link => link.dataset.tab === tabId);
 
-            link.classList.toggle(
-                "active",
-                link.dataset.tab === tabId
-            );
-
-        });
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.tab === tabId ||
+                (link.matches(".nav-more > summary") && moreTabActive)
+        );
+    });
 
 
     if (tabId === "requests-tab") {
@@ -167,6 +170,9 @@ function switchTab(tabId) {
     if (tabId === "hours-tab") {
         loadVolunteerHours();
     }
+    if (tabId === "chat-tab") {
+        loadConversations();
+    }
 
 }
 
@@ -182,6 +188,16 @@ function navigateToTutorMatching() {
 // ============================================================
 
 function setupTutee() {
+    const shouldOpenScheduling =
+        new URLSearchParams(window.location.search).get("schedule") === "1";
+
+    if (shouldOpenScheduling) {
+        window.history.replaceState(
+            null,
+            "",
+            `/dashboard?id=${encodeURIComponent(CURRENT_USER_ID)}`
+        );
+    }
 
     document
         .getElementById("findNewTutorBtn")
@@ -248,7 +264,7 @@ function setupTutee() {
 
 
     loadTuteeRequests();
-    loadCurrentTutor();
+    loadCurrentTutor({ openScheduling: shouldOpenScheduling });
 
     checkActiveBroadcast();
 
@@ -337,7 +353,7 @@ async function loadTutorTutees() {
 }
 
 
-async function loadCurrentTutor() {
+async function loadCurrentTutor({ openScheduling = false } = {}) {
 
     const name = document.getElementById("currentTutorName");
     const studentId = document.getElementById("currentTutorStudentId");
@@ -356,6 +372,12 @@ async function loadCurrentTutor() {
         if (!result.tutor) {
             name.textContent = "No tutor assigned yet";
             studentId.textContent = "—";
+            if (openScheduling) {
+                showAlert(
+                    "We couldn't find your tutor assignment. Please choose a tutor before scheduling.",
+                    "error"
+                );
+            }
             return;
         }
 
@@ -363,6 +385,15 @@ async function loadCurrentTutor() {
             `${result.tutor.first_name || ""} ${result.tutor.last_name || ""}`.trim()
             || "Tutor";
         studentId.textContent = result.tutor.student_id || "—";
+
+        if (openScheduling) {
+            openRequestModal(
+                result.tutor.id,
+                name.textContent,
+                result.subjectId,
+                result.subjectName || "Math"
+            );
+        }
     } catch (error) {
         console.error("loadCurrentTutor error:", error);
         name.textContent = error.message || "Unable to load your tutor.";

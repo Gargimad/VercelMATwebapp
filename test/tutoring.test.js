@@ -14,6 +14,9 @@ test("accepting a tutoring request creates the active tutor relationship", async
     const supabaseAdmin = {
         from(table) {
             const query = {
+                insert() {
+                    return query;
+                },
                 update() {
                     return query;
                 },
@@ -22,6 +25,17 @@ test("accepting a tutoring request creates the active tutor relationship", async
                 },
                 select() {
                     return query;
+                },
+                limit() {
+                    return Promise.resolve({ data: [], error: null });
+                },
+                maybeSingle() {
+                    return Promise.resolve({
+                        data: request.status === "accepted"
+                            ? { ...request, status: "pending" }
+                            : request,
+                        error: null
+                    });
                 },
                 single() {
                     return Promise.resolve({ data: request, error: null });
@@ -68,7 +82,7 @@ test("accepting a tutoring request creates the active tutor relationship", async
 
     await handler({
         params: { id: "request-id" },
-        body: { status: "accepted" }
+        body: { status: "accepted", userId: "tutor-id" }
     }, response);
 
     assert.equal(response.statusCode, 200);

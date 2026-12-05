@@ -419,7 +419,11 @@ app.post(
                 tutorId,
                 tuteeId,
                 subjectId,
-                message
+                message,
+                proposedStart,
+                proposedEnd,
+                proposedDurationHours,
+                proposedLocation
             } = req.body;
 
 
@@ -428,6 +432,23 @@ app.post(
                     error:
                         "Missing required request information."
                 });
+            }
+
+            if (proposedStart) {
+                const start = new Date(proposedStart);
+                if (Number.isNaN(start.getTime())) {
+                    return res.status(400).json({
+                        error: "Please choose a valid proposed session date and time."
+                    });
+                }
+                if (proposedEnd) {
+                    const end = new Date(proposedEnd);
+                    if (Number.isNaN(end.getTime()) || end <= start) {
+                        return res.status(400).json({
+                            error: "The proposed session end time must be after the start time."
+                        });
+                    }
+                }
             }
 
 
@@ -532,6 +553,11 @@ app.post(
                     tutee_id: tuteeId,
                     subject_id: subjectId,
                     message: cleanMessage || null,
+                    proposed_start: proposedStart ? new Date(proposedStart).toISOString() : null,
+                    proposed_end: proposedEnd ? new Date(proposedEnd).toISOString() : null,
+                    proposed_duration_hours: proposedDurationHours ? Number(proposedDurationHours) : null,
+                    proposed_location: typeof proposedLocation === "string" ? proposedLocation.trim().slice(0, 200) : null,
+                    proposed_by: tuteeId,
                     status: "pending"
                 })
                 .select()
@@ -603,7 +629,12 @@ app.get(
                 message,
                 status,
                 created_at,
-                updated_at
+                updated_at,
+                proposed_start,
+                proposed_end,
+                proposed_duration_hours,
+                proposed_location,
+                proposed_by
             `)
             .order("created_at", { ascending: false });
 
@@ -658,7 +689,12 @@ app.get(
                     subject_id,
                     message,
                     status,
-                    created_at
+                    created_at,
+                    proposed_start,
+                    proposed_end,
+                    proposed_duration_hours,
+                    proposed_location,
+                    proposed_by
                 `)
                 .eq("id", req.params.id)
                 .maybeSingle();
@@ -699,7 +735,16 @@ app.patch(
     "/api/tutoring-requests/:id",
     async (req, res) => {
         try {
-            const { status } = req.body;
+            const {
+                status,
+                userId,
+                action,
+                proposedStart,
+                proposedEnd,
+                proposedDurationHours,
+                proposedLocation,
+                proposedNotes
+            } = req.body;
 
 
             const allowedStatuses = [
@@ -713,6 +758,87 @@ app.patch(
             if (!allowedStatuses.includes(status)) {
                 return res.status(400).json({
                     error: "Invalid request status."
+                });
+            }
+
+            const { data: existingRequest, error: requestLookupError } =
+                await supabaseAdmin
+                    .from("tutoring_requests")
+                    .select("*")
+                    .eq("id", req.params.id)
+                    .maybeSingle();
+
+            if (requestLookupError || !existingRequest) {
+                return res.status(404).json({
+                    error: "Tutoring request not found."
+                });
+            }
+
+            if (existingRequest.status !== "pending") {
+                return res.status(400).json({
+                    error: "This tutoring request is no longer pending."
+                });
+            }
+
+            if (action === "suggest-time") {
+                if (!userId || userId !== existingRequest.tutor_id) {
+                    return res.status(403).json({
+                        error: "Only the requested tutor can suggest another time."
+                    });
+                }
+                if (!proposedStart) {
+                    return res.status(400).json({ error: "Please choose a suggested date and time." });
+                }
+
+                const start = new Date(proposedStart);
+                const end = proposedEnd ? new Date(proposedEnd) : null;
+                if (Number.isNaN(start.getTime()) || (end && (Number.isNaN(end.getTime()) || end <= start))) {
+                    return res.status(400).json({ error: "Please choose a valid suggested session time." });
+                }
+
+                const { data: suggested, error: suggestError } =
+                    await supabaseAdmin
+                        .from("tutoring_requests")
+                        .update({
+                            proposed_start: start.toISOString(),
+                            proposed_end: end?.toISOString() || null,
+                            proposed_duration_hours: proposedDurationHours ? Number(proposedDurationHours) : null,
+                            proposed_location: typeof proposedLocation === "string" ? proposedLocation.trim().slice(0, 200) : null,
+                            proposed_notes: typeof proposedNotes === "string" ? proposedNotes.trim().slice(0, 500) : null,
+                            proposed_by: existingRequest.tutor_id,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq("id", req.params.id)
+                        .eq("status", "pending")
+                        .select()
+                        .single();
+
+                if (suggestError) {
+                    console.error("Suggest tutoring time error:", suggestError);
+                    return res.status(500).json({ error: "Unable to suggest another time." });
+                }
+
+                return res.json(suggested);
+            }
+
+            if (status === "accepted" || status === "declined") {
+                if (!userId || userId !== existingRequest.tutor_id) {
+                    const isTuteeAcceptingTutorSuggestion =
+                        status === "accepted"
+                        && existingRequest.proposed_by === existingRequest.tutor_id
+                        && userId === existingRequest.tutee_id;
+
+                    if (!isTuteeAcceptingTutorSuggestion) {
+                        return res.status(403).json({
+                            error: "Only the tutor or the student accepting a tutor suggestion can respond."
+                        });
+                    }
+                }
+            }
+
+            if (status === "cancelled" && userId !== existingRequest.tutee_id) {
+                return res.status(403).json({
+                    error: "Only the student who sent this request can cancel it."
                 });
             }
 
@@ -781,6 +907,84 @@ app.patch(
                         error:
                             "The request was accepted, but the tutor relationship could not be saved."
                     });
+                }
+
+                const { data: existingSession } =
+                    await supabaseAdmin
+                        .from("sessions")
+                        .select("id")
+                        .eq("tutoring_request_id", data.id)
+                        .limit(1);
+
+                if (!existingSession || existingSession.length === 0) {
+                    const { data: subject } =
+                        await supabaseAdmin
+                            .from("subjects")
+                            .select("name")
+                            .eq("id", data.subject_id)
+                            .maybeSingle();
+
+                    const proposedStart = data.proposed_start
+                        ? new Date(data.proposed_start)
+                        : null;
+                    const proposedEnd = data.proposed_end
+                        ? new Date(data.proposed_end)
+                        : proposedStart && data.proposed_duration_hours
+                            ? new Date(proposedStart.getTime() + Number(data.proposed_duration_hours) * 60 * 60 * 1000)
+                            : null;
+
+                    if (proposedStart) {
+                        const { error: sessionError } =
+                            await supabaseAdmin
+                                .from("sessions")
+                                .insert({
+                                    tutoring_request_id: data.id,
+                                    tutor_id: data.tutor_id,
+                                    tutee_id: data.tutee_id,
+                                    requester_id: data.tutee_id,
+                                    proposed_by: data.tutee_id,
+                                    subject: subject?.name || "Math",
+                                    status: "scheduled",
+                                    response_status: "accepted",
+                                    meeting_type: "other",
+                                    meeting_label: "Proposed in tutoring request",
+                                    scheduled_time: proposedStart.toISOString(),
+                                    scheduled_start: proposedStart.toISOString(),
+                                    scheduled_end: proposedEnd?.toISOString() || null,
+                                    duration_hours: data.proposed_duration_hours
+                                        ? Number(data.proposed_duration_hours)
+                                        : 1,
+                                    location: data.proposed_location || null,
+                                    notes: data.message || data.proposed_notes || null,
+                                    updated_at: new Date().toISOString()
+                                })
+                                .select()
+                                .single();
+
+                        if (sessionError) {
+                            console.error("Accepted request session creation error:", sessionError);
+                            return res.status(500).json({
+                                error: "The request was accepted, but the session could not be confirmed."
+                            });
+                        }
+                    }
+                }
+
+                const { data: existingConversation } =
+                    await supabaseAdmin
+                        .from("conversations")
+                        .select("id")
+                        .eq("tutoring_request_id", data.id)
+                        .limit(1);
+
+                if (!existingConversation || existingConversation.length === 0) {
+                    await supabaseAdmin
+                        .from("conversations")
+                        .insert({
+                            tutoring_request_id: data.id,
+                            tutor_id: data.tutor_id,
+                            tutee_id: data.tutee_id
+                        });
                 }
             }
 

@@ -514,6 +514,7 @@ require("./routes/sessions")(routeContext);
 require("./routes/matches")(routeContext);
 require("./routes/session-management")(routeContext);
 require("./routes/verification-hours")(routeContext);
+require("./routes/chat")(routeContext);
 
 // ============================================================
 // 404 — MUST be last

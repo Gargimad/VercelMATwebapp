@@ -31,28 +31,6 @@ app.get(
             const decision = req.query.decision;
 
 
-            if (
-                decision !== "approved" &&
-                decision !== "denied"
-            ) {
-                return res.status(400).send(`
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <title>Invalid Verification</title>
-                    </head>
-                    <body style="
-                        font-family: Arial;
-                        text-align: center;
-                        padding: 60px;
-                    ">
-                        <h2>Invalid verification link.</h2>
-                    </body>
-                    </html>
-                `);
-            }
-
-
             const {
                 data: session,
                 error
@@ -152,6 +130,59 @@ app.get(
                                 )}
                             </strong>
                         </p>
+                    </body>
+                    </html>
+                `);
+            }
+
+            if (decision !== "approved" && decision !== "denied") {
+                const [{ data: tutor }, { data: tutee }] =
+                    await Promise.all([
+                        supabaseAdmin.from("profiles").select("first_name,last_name").eq("id", session.tutor_id).maybeSingle(),
+                        supabaseAdmin.from("profiles").select("first_name,last_name").eq("id", session.tutee_id).maybeSingle()
+                    ]);
+
+                const tutorName = `${tutor?.first_name || ""} ${tutor?.last_name || ""}`.trim();
+                const tuteeName = `${tutee?.first_name || ""} ${tutee?.last_name || ""}`.trim();
+                const start = session.scheduled_start || session.scheduled_time;
+                const dateText = start
+                    ? new Date(start).toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" })
+                    : "Date not available";
+
+                return res.send(`
+                    <!DOCTYPE html>
+                    <html lang="en">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Session Verification</title>
+                        <style>
+                            body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#f5f1e8; font-family:Arial,sans-serif; color:#222; }
+                            .card { width:min(90%,600px); background:#fff; padding:28px; border-radius:12px; box-shadow:0 10px 35px rgba(0,0,0,.12); }
+                            h1 { color:#153F78; }
+                            .row { margin:10px 0; }
+                            .actions { display:flex; gap:12px; margin-top:24px; }
+                            a { flex:1; text-align:center; text-decoration:none; padding:14px 10px; border-radius:6px; font-weight:bold; }
+                            .yes { background:#2071A7; color:white; }
+                            .no { background:#777; color:white; }
+                            @media(max-width:480px){ .actions{flex-direction:column;} }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="card">
+                            <p>JCHS Math Tutoring</p>
+                            <h1>Session Verification</h1>
+                            <p class="row"><strong>Tutor:</strong> ${escapeHtml(tutorName)}</p>
+                            <p class="row"><strong>Tutee:</strong> ${escapeHtml(tuteeName)}</p>
+                            <p class="row"><strong>Subject:</strong> ${escapeHtml(session.subject || "Math")}</p>
+                            <p class="row"><strong>Time:</strong> ${escapeHtml(dateText)}</p>
+                            ${session.location ? `<p class="row"><strong>Location:</strong> ${escapeHtml(session.location)}</p>` : ""}
+                            <p><strong>Did this tutoring session take place?</strong></p>
+                            <div class="actions">
+                                <a class="yes" href="?decision=approved">Yes, Verify Session</a>
+                                <a class="no" href="?decision=denied">No</a>
+                            </div>
+                        </div>
                     </body>
                     </html>
                 `);

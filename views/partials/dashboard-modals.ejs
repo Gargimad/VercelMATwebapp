@@ -64,6 +64,27 @@
                 what you need before they accept.
             </p>
 
+            <div class="request-proposed-session">
+                <p class="eyebrow">PROPOSED SESSION</p>
+
+                <label for="requestDate" class="request-note-label">Date</label>
+                <input type="date" id="requestDate" class="form-select" required>
+
+                <label for="requestTime" class="request-note-label">Time</label>
+                <input type="time" id="requestTime" class="form-select" required>
+
+                <label for="requestDuration" class="request-note-label">Duration</label>
+                <select id="requestDuration" class="form-select">
+                    <option value="0.5">30 minutes</option>
+                    <option value="0.75">45 minutes</option>
+                    <option value="1" selected>60 minutes</option>
+                </select>
+
+                <label for="requestLocation" class="request-note-label">Location</label>
+                <input type="text" id="requestLocation" class="form-select" maxlength="200"
+                    placeholder="Library, classroom, online, etc.">
+            </div>
+
 
             <div class="request-modal-actions">
 

@@ -127,6 +127,21 @@
 
             <% if (profile.role === "tutee") { %>
 
+                <section class="dashboard-steps" aria-label="How tutoring works">
+                    <div class="dashboard-step">
+                        <strong>1. Find a tutor</strong>
+                        <p>Choose someone who teaches the subject you need.</p>
+                    </div>
+                    <div class="dashboard-step">
+                        <strong>2. Request a time</strong>
+                        <p>Include a proposed date, time, duration, and place.</p>
+                    </div>
+                    <div class="dashboard-step">
+                        <strong>3. Meet and confirm</strong>
+                        <p>Your tutor confirms the time. After you meet, confirm the session so an adult can verify it.</p>
+                    </div>
+                </section>
+
                 <section class="dashboard-section tutee-tutor-action">
                     <button
                         type="button"
@@ -209,8 +224,22 @@
                             </p>
 
                         </div>
-
                     </div>
+
+                    <section class="dashboard-steps" aria-label="How tutoring works">
+                        <div class="dashboard-step">
+                            <strong>1. Review requests</strong>
+                            <p>Check the student's note and proposed session time.</p>
+                        </div>
+                        <div class="dashboard-step">
+                            <strong>2. Meet and mark complete</strong>
+                            <p>Only mark a session complete after it takes place.</p>
+                        </div>
+                        <div class="dashboard-step">
+                            <strong>3. Show the QR</strong>
+                            <p>After the student confirms, generate a QR for an adult to verify the session and hours.</p>
+                        </div>
+                    </section>
 
                     <div class="tutor-overview-stats">
                         <article class="tutor-stat-card tutor-hours-stat">
@@ -244,8 +273,8 @@
                             </button>
                             <button type="button" class="tutor-action-card" data-tab="requests-tab">
                                 <span class="tutor-action-icon" aria-hidden="true">◷</span>
-                                <span class="tutor-action-title">Schedule a session</span>
-                                <span class="tutor-action-description">Choose an accepted request to schedule.</span>
+                                <span class="tutor-action-title">Review requests</span>
+                                <span class="tutor-action-description">Accept to confirm the proposed session time.</span>
                             </button>
                             <button type="button" class="tutor-action-card" data-tab="upcoming-tab">
                                 <span class="tutor-action-icon" aria-hidden="true">▣</span>
@@ -518,6 +547,25 @@
 
             </div>
 
+        </section>
+
+        <!-- =================================================
+             CHAT
+        ================================================== -->
+
+        <section id="chat-tab" class="dashboard-tab">
+            <div class="page-heading">
+                <p class="eyebrow">MESSAGES</p>
+                <h2>Chat</h2>
+            </div>
+            <div id="chatLayout" class="chat-layout">
+                <div id="conversationList" class="requests-list">
+                    <div class="loading-state"><p>Loading conversations…</p></div>
+                </div>
+                <div id="chatConversation" class="chat-conversation">
+                    <p>Select a conversation.</p>
+                </div>
+            </div>
         </section>
 
 
@@ -795,6 +843,7 @@
     <script src="/js/dashboard-sessions.js"></script>
     <script src="/js/dashboard-scheduling.js"></script>
     <script src="/js/dashboard-utils.js"></script>
+    <script src="/js/dashboard-chat.js"></script>
 
 </body>
 

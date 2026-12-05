@@ -52,6 +52,58 @@ a {
     text-decoration: none;
 }
 
+.chat-layout {
+    display: grid;
+    grid-template-columns: minmax(180px, 260px) 1fr;
+    gap: 16px;
+}
+
+.chat-conversation,
+#conversationList {
+    background: rgba(255,253,248,.96);
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.chat-messages {
+    min-height: 280px;
+    max-height: 420px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-message {
+    max-width: 75%;
+    background: #ece8de;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.chat-message.own {
+    align-self: flex-end;
+    background: #dceaf4;
+}
+
+.chat-message small {
+    display: block;
+    margin-top: 4px;
+    color: #777;
+}
+
+.chat-form {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .chat-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 /* ============================================================
    SIDEBAR
@@ -157,6 +209,49 @@ a {
 .nav-link.active:hover {
     background: #153f78;
     color: #fff;
+}
+
+.nav-more > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.nav-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-submenu {
+    display: grid;
+    gap: 4px;
+    padding: 5px 0 0 12px;
+}
+
+.nav-submenu .nav-link {
+    padding-top: 9px;
+    padding-bottom: 9px;
+    font-size: .94rem;
+}
+
+.dashboard-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 18px 0 24px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    background: rgba(255,253,248,.94);
+    color: #444;
+}
+
+.dashboard-step strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #153f78;
+}
+
+.dashboard-step p {
+    line-height: 1.45;
 }
 
 .sidebar-bottom {
@@ -760,6 +855,7 @@ a {
 
 .request-card-compact {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     min-width: 0;
@@ -809,6 +905,12 @@ a {
     min-height: 32px;
     padding: 5px 10px;
     font-size: 0.82rem;
+}
+
+.request-card-compact .request-note-display {
+    flex: 1 0 100%;
+    margin-top: 0;
+    white-space: normal;
 }
 
 .request-top {

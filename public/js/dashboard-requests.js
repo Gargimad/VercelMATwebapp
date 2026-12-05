@@ -192,6 +192,25 @@ function renderRequests(requests, tutorView, containerId) {
 
 
             let actionsHTML = "";
+            let proposalHTML = "";
+            const studentNoteHTML = tutorView && request.message
+                ? `
+                    <p class="request-note-display">
+                        <span class="request-note-label-small">Student's note</span>
+                        ${escapeHTML(request.message)}
+                    </p>
+                `
+                : "";
+
+            if (request.proposed_start) {
+                const start = new Date(request.proposed_start);
+                const proposedText = Number.isNaN(start.getTime())
+                    ? ""
+                    : `${start.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}${request.proposed_location ? ` · ${request.proposed_location}` : ""}`;
+                proposalHTML = proposedText
+                    ? `<span class="request-summary-meta">${status === "accepted" ? "Confirmed" : request.proposed_by && request.proposed_by !== request.tutee_id ? "Tutor suggested" : "Proposed"}: ${escapeHTML(proposedText)}</span>`
+                    : "";
+            }
 
 
             if (tutorView && status === "pending") {
@@ -203,7 +222,15 @@ function renderRequests(requests, tutorView, containerId) {
                             class="btn-primary"
                             onclick="updateRequest('${escapeJS(request.id)}', 'accepted')"
                         >
-                            Accept
+                            Accept &amp; Confirm
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="suggestRequestTime('${escapeJS(request.id)}')"
+                        >
+                            Suggest Another Time
                         </button>
 
                         <button
@@ -220,18 +247,30 @@ function renderRequests(requests, tutorView, containerId) {
 
 
             if (status === "accepted") {
-
-                actionsHTML = `
-                    <div class="request-actions">
-                        <button
-                            type="button"
-                            class="btn-primary"
-                            onclick="openSchedule('${escapeJS(request.id)}')"
-                        >
-                            Schedule Session
-                        </button>
-                    </div>
-                `;
+                actionsHTML = request.proposed_start
+                    ? `
+                        <div class="request-actions">
+                            <span class="status accepted">Session confirmed</span>
+                            <button
+                                type="button"
+                                class="btn-primary"
+                                onclick="switchTab('chat-tab')"
+                            >
+                                Open Chat
+                            </button>
+                        </div>
+                    `
+                    : `
+                        <div class="request-actions">
+                            <button
+                                type="button"
+                                class="btn-primary"
+                                onclick="openSchedule('${escapeJS(request.id)}')"
+                            >
+                                Schedule Session
+                            </button>
+                        </div>
+                    `;
 
             }
 
@@ -240,6 +279,15 @@ function renderRequests(requests, tutorView, containerId) {
 
                 actionsHTML = `
                     <div class="request-actions">
+                        ${request.proposed_by && request.proposed_by !== CURRENT_USER_ID ? `
+                            <button
+                                type="button"
+                                class="btn-primary"
+                                onclick="updateRequest('${escapeJS(request.id)}', 'accepted')"
+                            >
+                                Accept Suggested Time
+                            </button>
+                        ` : ""}
                         <button
                             type="button"
                             class="btn-secondary"
@@ -267,6 +315,8 @@ function renderRequests(requests, tutorView, containerId) {
                     <div class="request-date">
                         ${formatDate(request.created_at)}
                     </div>
+                    ${proposalHTML}
+                    ${studentNoteHTML}
                     ${actionsHTML}
                 </article>
             `;
@@ -279,6 +329,50 @@ function renderRequests(requests, tutorView, containerId) {
 // ============================================================
 // UPDATE REQUEST
 // ============================================================
+
+async function suggestRequestTime(requestId) {
+    const date = prompt("Suggested date (YYYY-MM-DD):");
+    if (!date) return;
+    const time = prompt("Suggested start time (HH:MM):");
+    if (!time) return;
+    const location = prompt("Location:", "Library") || "";
+    const duration = prompt("Duration in hours (0.5, 0.75, or 1):", "1") || "1";
+    const note = prompt("Optional note:", "") || "";
+
+    const proposedStart = new Date(`${date}T${time}:00`);
+    if (Number.isNaN(proposedStart.getTime())) {
+        showAlert("Please enter a valid date and time.", "error");
+        return;
+    }
+    const proposedEnd = new Date(proposedStart.getTime() + Number(duration) * 60 * 60 * 1000);
+
+    try {
+        const response = await fetch(
+            `/api/tutoring-requests/${encodeURIComponent(requestId)}`,
+            {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    status: "pending",
+                    action: "suggest-time",
+                    userId: CURRENT_USER_ID,
+                    proposedStart: proposedStart.toISOString(),
+                    proposedEnd: proposedEnd.toISOString(),
+                    proposedDurationHours: Number(duration),
+                    proposedLocation: location,
+                    proposedNotes: note
+                })
+            }
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to suggest another time.");
+        showAlert("Alternative time suggested.", "success");
+        await loadRequestsPage();
+        await loadTutorRequests();
+    } catch (error) {
+        showAlert(error.message || "Unable to suggest another time.", "error");
+    }
+}
 
 async function updateRequest(requestId, status) {
 
@@ -304,7 +398,7 @@ async function updateRequest(requestId, status) {
                 {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ status })
+                    body: JSON.stringify({ status, userId: CURRENT_USER_ID })
                 }
             );
 
@@ -318,7 +412,12 @@ async function updateRequest(requestId, status) {
         }
 
 
-        showAlert(`Request ${status}.`, "success");
+        showAlert(
+            status === "accepted"
+                ? "Session confirmed. It will appear under Sessions, and chat is ready."
+                : `Request ${status}.`,
+            "success"
+        );
 
 
         if (CURRENT_USER_ROLE === "tutor") {

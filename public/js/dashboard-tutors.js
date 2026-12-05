@@ -245,11 +245,24 @@ function openRequestModal(tutorId, tutorName, subjectId, subjectName) {
 
     const note =
         document.getElementById("requestNote");
+    const dateInput = document.getElementById("requestDate");
+    const timeInput = document.getElementById("requestTime");
+    const durationInput = document.getElementById("requestDuration");
+    const locationInput = document.getElementById("requestLocation");
 
 
     if (tutorNameElement) tutorNameElement.textContent = tutorName;
     if (subjectNameElement) subjectNameElement.textContent = subjectName;
     if (note) note.value = "";
+    if (dateInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dateInput.min = new Date().toISOString().split("T")[0];
+        dateInput.value = tomorrow.toISOString().split("T")[0];
+    }
+    if (timeInput) timeInput.value = "15:30";
+    if (durationInput) durationInput.value = "1";
+    if (locationInput) locationInput.value = "";
 
 
     modal.dataset.tutorId = tutorId;
@@ -325,6 +338,22 @@ async function submitTutorRequest() {
 
 
     const message = noteElement?.value.trim() || null;
+    const date = document.getElementById("requestDate")?.value;
+    const time = document.getElementById("requestTime")?.value;
+    const duration = Number(document.getElementById("requestDuration")?.value);
+    const location = document.getElementById("requestLocation")?.value.trim() || null;
+
+    if (!date || !time) {
+        showAlert("Please choose a proposed date and time.", "error");
+        return;
+    }
+
+    const proposedStart = new Date(`${date}T${time}:00`);
+    if (Number.isNaN(proposedStart.getTime())) {
+        showAlert("Please choose a valid proposed session date and time.", "error");
+        return;
+    }
+    const proposedEnd = new Date(proposedStart.getTime() + duration * 60 * 60 * 1000);
 
 
     if (sendButton) {
@@ -343,7 +372,11 @@ async function submitTutorRequest() {
                     tutorId,
                     tuteeId: CURRENT_USER_ID,
                     subjectId,
-                    message
+                    message,
+                    proposedStart: proposedStart.toISOString(),
+                    proposedEnd: proposedEnd.toISOString(),
+                    proposedDurationHours: duration,
+                    proposedLocation: location
                 })
             });
 

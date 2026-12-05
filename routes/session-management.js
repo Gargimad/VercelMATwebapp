@@ -1,4 +1,5 @@
 module.exports = function registerRoutes(context) {
+const QRCode = require("qrcode");
 const {
     app,
     supabaseAdmin,
@@ -69,10 +70,25 @@ app.get(
             .eq("id", relationship.tutor_id)
             .maybeSingle();
 
+        const { data: subject, error: subjectError } =
+            await supabaseAdmin
+                .from("subjects")
+                .select("id, name, slug")
+                .eq("id", relationship.subject_id)
+                .maybeSingle();
+
+        if (subjectError) {
+            console.error("Current tutor subject lookup error:", subjectError);
+            return res.status(500).json({
+                error: "Unable to load your tutor's subject."
+            });
+        }
 
         res.json({
             tutor,
             subjectId: relationship.subject_id,
+            subjectName: subject?.name || "Math",
+            subjectSlug: subject?.slug || "",
             startedAt: relationship.started_at
         });
     })
@@ -422,6 +438,79 @@ app.patch(
 // TUTOR MARKS SESSION COMPLETE
 // ============================================================
 
+app.post(
+    "/api/sessions/:id/generate-verification",
+    async (req, res) => {
+        try {
+            const { tutorId } = req.body;
+            const { data: session, error } =
+                await supabaseAdmin
+                    .from("sessions")
+                    .select("*")
+                    .eq("id", req.params.id)
+                    .maybeSingle();
+
+            if (error || !session) {
+                return res.status(404).json({ error: "Session not found." });
+            }
+            if (session.tutor_id !== tutorId) {
+                return res.status(403).json({ error: "Only the assigned tutor can generate verification." });
+            }
+            if (!session.tutor_completed_at) {
+                return res.status(400).json({ error: "Mark the session complete before generating verification." });
+            }
+            if (session.verification_status === "approved") {
+                return res.status(409).json({ error: "This session has already been verified." });
+            }
+
+            const currentExpiry = session.verification_token_expires_at
+                ? new Date(session.verification_token_expires_at)
+                : null;
+            const needsNewToken = !session.verification_token
+                || !currentExpiry
+                || currentExpiry <= new Date();
+            const token = needsNewToken
+                ? generateVerificationToken()
+                : session.verification_token;
+            const expiresAt = needsNewToken
+                ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                : currentExpiry;
+
+            if (needsNewToken) {
+                const { error: tokenError } = await supabaseAdmin
+                    .from("sessions")
+                    .update({
+                        verification_token: token,
+                        verification_token_expires_at: expiresAt.toISOString(),
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq("id", session.id);
+
+                if (tokenError) {
+                    console.error("Save verification token error:", tokenError);
+                    return res.status(500).json({ error: "Unable to prepare session verification." });
+                }
+            }
+
+            const verificationUrl =
+                `${getAppUrl()}/verify-session/${encodeURIComponent(token)}`;
+            const qrDataUrl = await QRCode.toDataURL(verificationUrl, {
+                width: 320,
+                margin: 2
+            });
+
+            res.json({
+                success: true,
+                verificationUrl,
+                qrDataUrl
+            });
+        } catch (error) {
+            console.error("Generate verification QR error:", error);
+            res.status(500).json({ error: "Unable to generate verification." });
+        }
+    }
+);
+
 app.patch(
     "/api/sessions/:id/complete",
     async (req, res) => {
@@ -514,7 +603,7 @@ app.patch(
 
 
 // ============================================================
-// TUTEE CONFIRMS SESSION → EMAILS TEACHER
+// TUTEE CONFIRMS SESSION → PREPARES ADULT VERIFICATION
 // ============================================================
 
 app.patch(
@@ -573,20 +662,6 @@ app.patch(
             }
 
 
-            const { data: tutor } = await supabaseAdmin
-                .from("profiles")
-                .select("first_name, last_name")
-                .eq("id", session.tutor_id)
-                .single();
-
-
-            const { data: tutee } = await supabaseAdmin
-                .from("profiles")
-                .select("first_name, last_name")
-                .eq("id", session.tutee_id)
-                .single();
-
-
             let token = session.verification_token;
             let tokenExpires =
                 session.verification_token_expires_at;
@@ -599,21 +674,6 @@ app.patch(
                     Date.now() + 30 * 24 * 60 * 60 * 1000
                 ).toISOString();
             }
-
-
-            const emailSession = {
-                ...session,
-                tutor_first_name: tutor?.first_name || "",
-                tutor_last_name: tutor?.last_name || "",
-                tutee_first_name: tutee?.first_name || "",
-                tutee_last_name: tutee?.last_name || "",
-                verification_token: token
-            };
-
-
-            // Send email BEFORE updating the row,
-            // so a Resend failure doesn't look like success.
-            await sendTeacherVerificationEmail(emailSession);
 
 
             const {
@@ -653,6 +713,7 @@ app.patch(
 
             res.json({
                 success: true,
+                message: "Session confirmed. The tutor can now show the QR code to an adult facilitator.",
                 session: updatedSession
             });
 
@@ -663,9 +724,7 @@ app.patch(
             );
 
             res.status(500).json({
-                error:
-                    error.message ||
-                    "Failed to confirm session."
+                error: "Failed to confirm session."
             });
         }
     }

@@ -217,6 +217,13 @@ async function loadUpcomingSessions(containerId = "upcomingSessions", proposalsO
                 : `
                     <div class="request-actions">
                         <span class="status pending">Waiting for tutee confirmation</span>
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            onclick="generateVerificationQR('${escapeJS(session.id)}')"
+                        >
+                            Generate Verification QR
+                        </button>
                     </div>
                 `;
 
@@ -224,7 +231,20 @@ async function loadUpcomingSessions(containerId = "upcomingSessions", proposalsO
 
             actionsHTML = `
                 <div class="request-actions">
-                    <span class="status pending">Awaiting teacher verification</span>
+                    <span class="status pending">
+                        ${CURRENT_USER_ROLE === "tutor"
+                            ? "Student confirmed. Show the QR to an adult facilitator."
+                            : "Thank you for your confirmation!"}
+                    </span>
+                    ${CURRENT_USER_ROLE === "tutor" ? `
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            onclick="generateVerificationQR('${escapeJS(session.id)}')"
+                        >
+                            Generate Verification QR
+                        </button>
+                    ` : ""}
                 </div>
             `;
 
@@ -431,6 +451,42 @@ function formatSessionDate(session) {
 // COMPLETE / CONFIRM SESSION
 // ============================================================
 
+async function generateVerificationQR(sessionId) {
+    try {
+        showAlert("Generating verification QR...", "info");
+        const response = await fetch(
+            `/api/sessions/${encodeURIComponent(sessionId)}/generate-verification`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ tutorId: CURRENT_USER_ID })
+            }
+        );
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.error || "Unable to generate verification.");
+        }
+
+        const verificationWindow = window.open("", "_blank");
+        if (verificationWindow) {
+            verificationWindow.document.write(`
+                <!doctype html><html><head><meta name="viewport" content="width=device-width">
+                <title>Session Verification QR</title></head>
+                <body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font-family:Arial;background:#f5f1e8">
+                    <img src="${result.qrDataUrl}" alt="Session verification QR code" style="width:min(320px,80vw);height:auto">
+                    <p>Adult verification QR</p>
+                </body></html>
+            `);
+            verificationWindow.document.close();
+        } else {
+            showAlert("Please allow pop-ups to view the verification QR.", "error");
+        }
+    } catch (error) {
+        console.error("Generate verification QR error:", error);
+        showAlert(error.message || "Unable to generate verification.", "error");
+    }
+}
+
 async function markSessionComplete(sessionId) {
 
     if (!confirm("Mark this session as complete?")) return;
@@ -496,7 +552,7 @@ async function confirmSession(sessionId) {
         }
 
         showAlert(
-            "Your teacher has been emailed to verify the session.",
+            "Session confirmed. Your tutor can now show the verification QR to an adult.",
             "success"
         );
 
