@@ -451,9 +451,45 @@ function formatSessionDate(session) {
 // COMPLETE / CONFIRM SESSION
 // ============================================================
 
+
 async function generateVerificationQR(sessionId) {
+    // Open the tab immediately during the button click.
+    // Browsers may block it if we wait until after fetch().
+    const verificationWindow = window.open("", "_blank");
+
+    if (!verificationWindow) {
+        showAlert(
+            "Your browser blocked the QR window. Please allow pop-ups for this site and try again.",
+            "error"
+        );
+        return;
+    }
+
+    verificationWindow.document.write(`
+        <!doctype html>
+        <html>
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Session Verification QR</title>
+        </head>
+        <body style="
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background: #f5f1e8;
+            color: #333;
+        ">
+            <p>Generating your verification QR code...</p>
+        </body>
+        </html>
+    `);
+
     try {
         showAlert("Generating verification QR...", "info");
+
         const response = await fetch(
             `/api/sessions/${encodeURIComponent(sessionId)}/generate-verification`,
             {
@@ -462,30 +498,67 @@ async function generateVerificationQR(sessionId) {
                 body: JSON.stringify({ tutorId: CURRENT_USER_ID })
             }
         );
+
         const result = await response.json();
+
         if (!response.ok) {
-            throw new Error(result.error || "Unable to generate verification.");
+            throw new Error(
+                result.error || "Unable to generate verification."
+            );
         }
 
-        const verificationWindow = window.open("", "_blank");
-        if (verificationWindow) {
-            verificationWindow.document.write(`
-                <!doctype html><html><head><meta name="viewport" content="width=device-width">
-                <title>Session Verification QR</title></head>
-                <body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font-family:Arial;background:#f5f1e8">
-                    <img src="${result.qrDataUrl}" alt="Session verification QR code" style="width:min(320px,80vw);height:auto">
-                    <p>Adult verification QR</p>
-                </body></html>
-            `);
-            verificationWindow.document.close();
-        } else {
-            showAlert("Please allow pop-ups to view the verification QR.", "error");
+        if (!result.qrDataUrl) {
+            throw new Error("The server did not return a QR code.");
         }
+
+        verificationWindow.document.open();
+        verificationWindow.document.write(`
+            <!doctype html>
+            <html>
+            <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Session Verification QR</title>
+            </head>
+            <body style="
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-content: center;
+                justify-items: center;
+                gap: 16px;
+                text-align: center;
+                font-family: Arial, sans-serif;
+                background: #f5f1e8;
+                color: #333;
+                padding: 20px;
+                box-sizing: border-box;
+            ">
+                <h2>Session Verification</h2>
+                <img
+                    src="${result.qrDataUrl}"
+                    alt="Session verification QR code"
+                    style="width: min(320px, 80vw); height: auto;"
+                >
+                <p>Ask an adult facilitator to scan this QR code.</p>
+            </body>
+            </html>
+        `);
+        verificationWindow.document.close();
+
+        showAlert("Verification QR generated!", "success");
+
     } catch (error) {
         console.error("Generate verification QR error:", error);
-        showAlert(error.message || "Unable to generate verification.", "error");
+
+        verificationWindow.close();
+
+        showAlert(
+            error.message || "Unable to generate verification.",
+            "error"
+        );
     }
 }
+
 
 async function markSessionComplete(sessionId) {
 

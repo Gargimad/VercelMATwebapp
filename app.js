@@ -99,10 +99,13 @@ function generateVerificationToken() {
 
 
 function getAppUrl() {
-    return (
+    const appUrl =
         process.env.APP_URL ||
-        `http://localhost:${PORT}`
-    ).replace(/\/$/, "");
+        (process.env.VERCEL_URL
+            ? `https://${process.env.VERCEL_URL}`
+            : `http://localhost:${PORT}`);
+
+    return appUrl.replace(/\/$/, "");
 }
 
 
