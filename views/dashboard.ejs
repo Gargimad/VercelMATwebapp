@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,7 +8,6 @@
 
     <title>Dashboard - JCHS Math Tutoring</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -16,7 +16,6 @@
         rel="stylesheet"
     >
 
-    <!-- Dashboard CSS -->
     <link rel="stylesheet" href="/css/dashboard.css">
 </head>
 
@@ -24,13 +23,11 @@
 
 <%- include("partials/dashboard-sidebar") %>
 
-    <!-- =====================================================
-         MAIN CONTENT
-    ====================================================== -->
-
-    <main class="dashboard-main">
-
-        <!-- HEADER -->
+    <main
+        class="dashboard-main"
+        data-user-id="<%= profile.id %>"
+        data-user-role="<%= profile.role %>"
+    >
 
         <header class="dashboard-header">
 
@@ -47,22 +44,19 @@
                     <span></span>
                 </button>
 
-                    <div>
-                        <p class="dashboard-eyebrow">
-                            JCHS MATH TUTORING
-                        </p>
+                <div>
+                    <p class="dashboard-eyebrow">
+                        JCHS MATH TUTORING
+                    </p>
 
-                        <h1>
-                            Welcome,
-                            <%= profile.first_name %>!
-                        </h1>
-                    </div>
+                    <h1>
+                        Welcome,
+                        <%= profile.first_name %>!
+                    </h1>
                 </div>
             </div>
 
-
             <div class="header-user">
-
                 <div class="header-user-name">
                     <%= profile.first_name %>
                     <%= profile.last_name %>
@@ -71,16 +65,9 @@
                 <div class="header-user-role">
                     <%= profile.role === "tutor" ? "Tutor" : "Tutee" %>
                 </div>
-
             </div>
 
         </header>
-
-
-
-        <!-- =================================================
-             ALERT
-        ================================================== -->
 
         <div
             id="dashboard-alert"
@@ -88,16 +75,7 @@
             role="alert"
         ></div>
 
-
-
-        <!-- =================================================
-             DASHBOARD TAB
-        ================================================== -->
-
-        <section
-            id="dashboard-tab"
-            class="dashboard-tab active"
-        >
+        <section id="dashboard-tab" class="dashboard-tab active">
 
             <section class="dashboard-section dashboard-proposals">
                 <div class="section-heading">
@@ -113,6 +91,7 @@
                             >0</span>
                         </h2>
                     </div>
+
                     <button type="button" class="text-button" data-tab="upcoming-tab">
                         View all sessions →
                     </button>
@@ -132,10 +111,12 @@
                         <strong>1. Find a tutor</strong>
                         <p>Choose someone who teaches the subject you need.</p>
                     </div>
+
                     <div class="dashboard-step">
                         <strong>2. Request a time</strong>
                         <p>Include a proposed date, time, duration, and place.</p>
                     </div>
+
                     <div class="dashboard-step">
                         <strong>3. Meet and confirm</strong>
                         <p>Your tutor confirms the time. After you meet, confirm the session so an adult can verify it.</p>
@@ -152,22 +133,12 @@
                     </button>
                 </section>
 
-
-
-                <!-- RECENT REQUESTS -->
-
                 <section class="dashboard-section">
 
                     <div class="section-heading">
-
                         <div>
-                            <p class="eyebrow">
-                                YOUR REQUESTS
-                            </p>
-
-                            <h2>
-                                Recent Requests
-                            </h2>
+                            <p class="eyebrow">YOUR REQUESTS</p>
+                            <h2>Recent Requests</h2>
                         </div>
 
                         <button
@@ -177,87 +148,84 @@
                         >
                             View all →
                         </button>
-
                     </div>
 
-
-                    <div
-                        id="tuteeRequests"
-                        class="requests-list"
-                    >
-
+                    <div id="tuteeRequests" class="requests-list">
                         <div class="empty-state">
-                            <p>
-                                You haven't sent any tutoring requests yet.
-                            </p>
+                            <p>You haven't sent any tutoring requests yet.</p>
                         </div>
-
                     </div>
 
                 </section>
 
-
             <% } else { %>
 
-
-                <!-- =================================================
-                     TUTOR DASHBOARD
-                ================================================== -->
+                <!-- TUTOR DASHBOARD -->
 
                 <div class="tutor-overview">
 
-                    <div class="dashboard-hero tutor-hero">
-
-                        <div class="hero-content">
-
-                            <p class="eyebrow">
-                                TUTOR DASHBOARD
-                            </p>
-
-                            <h2>
-                                Ready to help someone succeed?
-                            </h2>
-
-                            <p>
-                                Find a student to support, schedule your next session,
-                                and keep track of the impact you're making.
-                            </p>
-
-                        </div>
-                    </div>
-
+                    <!-- How tutoring works -->
                     <section class="dashboard-steps" aria-label="How tutoring works">
                         <div class="dashboard-step">
                             <strong>1. Review requests</strong>
                             <p>Check the student's note and proposed session time.</p>
                         </div>
+
                         <div class="dashboard-step">
                             <strong>2. Meet and mark complete</strong>
                             <p>Only mark a session complete after it takes place.</p>
                         </div>
+
                         <div class="dashboard-step">
                             <strong>3. Show the QR</strong>
                             <p>After the student confirms, generate a QR for an adult to verify the session and hours.</p>
                         </div>
                     </section>
 
+                    <!-- Statistics -->
                     <div class="tutor-overview-stats">
+
                         <article class="tutor-stat-card tutor-hours-stat">
-                            <span class="tutor-stat-label">Verified volunteer hours</span>
-                            <strong id="volunteerHoursNumber" class="tutor-stat-number">0</strong>
-                            <button type="button" class="text-button" data-tab="hours-tab">
+                            <span class="tutor-stat-label">
+                                Verified volunteer hours
+                            </span>
+
+                            <strong
+                                id="volunteerHoursNumber"
+                                class="tutor-stat-number"
+                            >0</strong>
+
+                            <button
+                                type="button"
+                                class="text-button"
+                                data-tab="hours-tab"
+                            >
                                 View hours →
                             </button>
                         </article>
 
                         <article class="tutor-stat-card">
-                            <span class="tutor-stat-label">Current tutees</span>
-                            <strong id="tutorTuteeCount" class="tutor-stat-number">0</strong>
-                            <span class="tutor-stat-caption">Students you're tutoring</span>
+                            <span class="tutor-stat-label">
+                                Current tutees
+                            </span>
+
+                            <strong
+                                id="tutorTuteeCount"
+                                class="tutor-stat-number"
+                            >0</strong>
+
+                            <span class="tutor-stat-caption">
+                                Students you're tutoring
+                            </span>
                         </article>
+
                     </div>
 
-                    <section class="tutor-quick-actions" aria-labelledby="tutorQuickActionsTitle">
+                    <!-- Quick actions -->
+                    <section
+                        class="tutor-quick-actions"
+                        aria-labelledby="tutorQuickActionsTitle"
+                    >
                         <div class="section-heading">
                             <div>
                                 <p class="eyebrow">YOUR NEXT STEP</p>
@@ -266,78 +234,105 @@
                         </div>
 
                         <div class="tutor-action-grid">
-                            <button type="button" class="tutor-action-card" data-tab="students-tab">
+
+                            <button
+                                type="button"
+                                class="tutor-action-card"
+                                data-tab="students-tab"
+                            >
                                 <span class="tutor-action-icon" aria-hidden="true">⌕</span>
                                 <span class="tutor-action-title">Take up a request</span>
-                                <span class="tutor-action-description">Find students looking for help.</span>
+                                <span class="tutor-action-description">
+                                    Find students looking for help.
+                                </span>
                             </button>
-                            <button type="button" class="tutor-action-card" data-tab="requests-tab">
+
+                            <button
+                                type="button"
+                                class="tutor-action-card"
+                                data-tab="requests-tab"
+                            >
                                 <span class="tutor-action-icon" aria-hidden="true">◷</span>
                                 <span class="tutor-action-title">Review requests</span>
-                                <span class="tutor-action-description">Accept to confirm the proposed session time.</span>
+                                <span class="tutor-action-description">
+                                    Accept to confirm the proposed session time.
+                                </span>
                             </button>
-                            <button type="button" class="tutor-action-card" data-tab="upcoming-tab">
+
+                            <button
+                                type="button"
+                                class="tutor-action-card"
+                                data-tab="upcoming-tab"
+                            >
                                 <span class="tutor-action-icon" aria-hidden="true">▣</span>
                                 <span class="tutor-action-title">Upcoming sessions</span>
-                                <span class="tutor-action-description">See what's coming up next.</span>
+                                <span class="tutor-action-description">
+                                    See what's coming up next.
+                                </span>
                             </button>
-                            <button type="button" class="tutor-action-card" data-tab="past-tab">
+
+                            <button
+                                type="button"
+                                class="tutor-action-card"
+                                data-tab="past-tab"
+                            >
                                 <span class="tutor-action-icon" aria-hidden="true">✓</span>
                                 <span class="tutor-action-title">Past sessions</span>
-                                <span class="tutor-action-description">Review your tutoring history.</span>
+                                <span class="tutor-action-description">
+                                    Review your tutoring history.
+                                </span>
                             </button>
+
                         </div>
                     </section>
 
-                    <section class="tutor-tutees-section" aria-labelledby="tutorTuteesTitle">
+                    <!-- Tutees -->
+                    <section
+                        class="tutor-tutees-section"
+                        aria-labelledby="tutorTuteesTitle"
+                    >
                         <div class="section-heading">
                             <div>
                                 <p class="eyebrow">YOUR IMPACT</p>
                                 <h2 id="tutorTuteesTitle">Your tutees</h2>
                             </div>
-                            <button type="button" class="text-button" data-tab="past-tab">
+
+                            <button
+                                type="button"
+                                class="text-button"
+                                data-tab="past-tab"
+                            >
                                 Session history →
                             </button>
                         </div>
 
-                        <div id="tutorTutees" class="tutor-tutee-list" aria-live="polite">
-                            <p class="tutor-tutees-empty">Your active tutoring relationships will show here.</p>
+                        <div
+                            id="tutorTutees"
+                            class="tutor-tutee-list"
+                            aria-live="polite"
+                        >
+                            <p class="tutor-tutees-empty">
+                                Your active tutoring relationships will show here.
+                            </p>
                         </div>
                     </section>
+
                 </div>
 
-
-
                 <!-- TUTOR REQUESTS -->
-
                 <section class="dashboard-section">
 
                     <div class="section-heading">
-
                         <div>
-                            <p class="eyebrow">
-                                INCOMING
-                            </p>
-
-                            <h2>
-                                Tutoring Requests
-                            </h2>
+                            <p class="eyebrow">INCOMING</p>
+                            <h2>Tutoring Requests</h2>
                         </div>
-
                     </div>
 
-
-                    <div
-                        id="tutorRequests"
-                        class="requests-list"
-                    >
-
+                    <div id="tutorRequests" class="requests-list">
                         <div class="empty-state">
-                            <p>
-                                You don't have any tutoring requests yet.
-                            </p>
+                            <p>You don't have any tutoring requests yet.</p>
                         </div>
-
                     </div>
 
                 </section>
@@ -346,14 +341,9 @@
 
         </section>
 
-
-
         <% if (profile.role === "tutee") { %>
 
-            <section
-                id="match-tab"
-                class="dashboard-tab"
-            >
+            <section id="match-tab" class="dashboard-tab">
 
                 <div class="page-heading">
                     <p class="eyebrow">TUTOR MATCH</p>
@@ -368,6 +358,7 @@
                     <label for="matchSubject" class="request-note-label">
                         Subject
                     </label>
+
                     <select id="matchSubject" class="form-select">
                         <option value="">Select a subject</option>
                         <option value="algebra-1">Algebra I</option>
@@ -383,6 +374,7 @@
                     <label for="matchMessage" class="request-note-label">
                         What would you like help with? <span>(optional)</span>
                     </label>
+
                     <textarea
                         id="matchMessage"
                         class="request-note"
@@ -398,6 +390,7 @@
                         >
                             Send Match Request
                         </button>
+
                         <button
                             type="button"
                             id="cancelBroadcastBtn"
@@ -417,10 +410,7 @@
 
         <% if (profile.role === "tutor") { %>
 
-            <section
-                id="students-tab"
-                class="dashboard-tab"
-            >
+            <section id="students-tab" class="dashboard-tab">
 
                 <div class="page-heading">
                     <p class="eyebrow">AVAILABLE MATCHES</p>
@@ -432,6 +422,7 @@
 
                 <div class="find-tutor-controls">
                     <label for="studentSubjectFilter">Filter by subject</label>
+
                     <select id="studentSubjectFilter" class="form-select">
                         <option value="">All subjects I teach</option>
                         <option value="algebra-1">Algebra I</option>
@@ -443,6 +434,7 @@
                         <option value="statistics">AP Statistics</option>
                         <option value="other">Other</option>
                     </select>
+
                     <button
                         type="button"
                         id="refreshStudentsBtn"
@@ -462,180 +454,87 @@
 
         <% } %>
 
-
-        <!-- =================================================
-             REQUESTS TAB
-        ================================================== -->
-
-        <section
-            id="requests-tab"
-            class="dashboard-tab"
-        >
+        <!-- REQUESTS TAB -->
+        <section id="requests-tab" class="dashboard-tab">
 
             <div class="page-heading">
-
-                <p class="eyebrow">
-                    REQUESTS
-                </p>
-
-                <h2>
-                    Tutoring Requests
-                </h2>
-
-                <p>
-                    Manage your tutoring connections here.
-                </p>
-
+                <p class="eyebrow">REQUESTS</p>
+                <h2>Tutoring Requests</h2>
+                <p>Manage your tutoring connections here.</p>
             </div>
 
-
-            <div
-                id="requestsPage"
-                class="requests-list"
-            >
-
+            <div id="requestsPage" class="requests-list">
                 <div class="empty-state">
-                    <p>
-                        Loading requests...
-                    </p>
+                    <p>Loading requests...</p>
                 </div>
-
             </div>
 
         </section>
 
-
-
-        <!-- =================================================
-             UPCOMING SESSIONS
-        ================================================== -->
-
-        <section
-            id="upcoming-tab"
-            class="dashboard-tab"
-        >
+        <!-- UPCOMING SESSIONS -->
+        <section id="upcoming-tab" class="dashboard-tab">
 
             <div class="page-heading">
-
-                <p class="eyebrow">
-                    SCHEDULE
-                </p>
-
-                <h2>
-                    Upcoming Sessions
-                </h2>
-
-                <p>
-                    Your scheduled tutoring sessions will appear here.
-                </p>
-
+                <p class="eyebrow">SCHEDULE</p>
+                <h2>Upcoming Sessions</h2>
+                <p>Your scheduled tutoring sessions will appear here.</p>
             </div>
 
-
-            <div
-                id="upcomingSessions"
-                class="sessions-list"
-            >
-
+            <div id="upcomingSessions" class="sessions-list">
                 <div class="empty-state">
-
-                    <p>
-                        No upcoming sessions yet.
-                    </p>
-
+                    <p>No upcoming sessions yet.</p>
                 </div>
-
             </div>
 
         </section>
 
-        <!-- =================================================
-             CHAT
-        ================================================== -->
-
+        <!-- CHAT -->
         <section id="chat-tab" class="dashboard-tab">
+
             <div class="page-heading">
                 <p class="eyebrow">MESSAGES</p>
                 <h2>Chat</h2>
             </div>
+
             <div id="chatLayout" class="chat-layout">
                 <div id="conversationList" class="requests-list">
-                    <div class="loading-state"><p>Loading conversations…</p></div>
+                    <div class="loading-state">
+                        <p>Loading conversations…</p>
+                    </div>
                 </div>
+
                 <div id="chatConversation" class="chat-conversation">
                     <p>Select a conversation.</p>
                 </div>
             </div>
+
         </section>
 
-
-
-        <!-- =================================================
-             PAST SESSIONS
-        ================================================== -->
-
-        <section
-            id="past-tab"
-            class="dashboard-tab"
-        >
+        <!-- PAST SESSIONS -->
+        <section id="past-tab" class="dashboard-tab">
 
             <div class="page-heading">
-
-                <p class="eyebrow">
-                    HISTORY
-                </p>
-
-                <h2>
-                    Past Sessions
-                </h2>
-
-                <p>
-                    Your completed tutoring sessions will appear here.
-                </p>
-
+                <p class="eyebrow">HISTORY</p>
+                <h2>Past Sessions</h2>
+                <p>Your completed tutoring sessions will appear here.</p>
             </div>
 
-
-            <div
-                id="pastSessions"
-                class="sessions-list"
-            >
-
+            <div id="pastSessions" class="sessions-list">
                 <div class="empty-state">
-
-                    <p>
-                        No past sessions yet.
-                    </p>
-
+                    <p>No past sessions yet.</p>
                 </div>
-
             </div>
 
         </section>
 
-
-
-        <!-- =================================================
-             VOLUNTEER HOURS
-        ================================================== -->
-
+        <!-- VOLUNTEER HOURS -->
         <% if (profile.role === "tutor") { %>
 
-            <section
-                id="hours-tab"
-                class="dashboard-tab"
-            >
+            <section id="hours-tab" class="dashboard-tab">
 
                 <div class="page-heading">
-
-                    <p class="eyebrow">
-                        VOLUNTEER HOURS
-                    </p>
-
-                    <h2>
-                        Your Impact
-                    </h2>
-
+                    <p class="eyebrow">VOLUNTEER HOURS</p>
+                    <h2>Your Impact</h2>
                     <p>
                         Keep track of the time you've spent helping other students.
                     </p>
@@ -643,12 +542,9 @@
                         Hours are added after a tutee confirms a completed session
                         and a teacher verifies it.
                     </p>
-
                 </div>
 
-
                 <div class="hours-card">
-
                     <div id="volunteerHoursPageNumber" class="hours-number">
                         0
                     </div>
@@ -656,184 +552,112 @@
                     <div class="hours-label">
                         Volunteer Hours
                     </div>
-
                 </div>
 
             </section>
 
         <% } %>
 
-
-
-        <!-- =================================================
-             RESOURCES
-        ================================================== -->
-
-        <section
-            id="resources-tab"
-            class="dashboard-tab"
-        >
+        <!-- RESOURCES -->
+        <section id="resources-tab" class="dashboard-tab">
 
             <div class="page-heading">
-
-                <p class="eyebrow">
-                    RESOURCES
-                </p>
-
-                <h2>
-                    Math Resources
-                </h2>
-
-                <p>
-                    Helpful resources for studying mathematics.
-                </p>
-
+                <p class="eyebrow">RESOURCES</p>
+                <h2>Math Resources</h2>
+                <p>Helpful resources for studying mathematics.</p>
             </div>
-
 
             <div class="resource-grid">
 
                 <div class="resource-card">
-
-                    <h3>
-                        Practice Problems
-                    </h3>
-
+                    <h3>Practice Problems</h3>
                     <p>
                         Build confidence by practicing problems
                         related to your current math course.
                     </p>
-
                 </div>
 
-
                 <div class="resource-card">
-
-                    <h3>
-                        Study Tips
-                    </h3>
-
+                    <h3>Study Tips</h3>
                     <p>
                         Break difficult concepts into smaller,
                         manageable pieces.
                     </p>
-
                 </div>
 
-
                 <div class="resource-card">
-
-                    <h3>
-                        Ask Your Tutor
-                    </h3>
-
+                    <h3>Ask Your Tutor</h3>
                     <p>
                         Don't be afraid to ask questions.
                         That's what tutoring is for!
                     </p>
-
                 </div>
 
             </div>
 
         </section>
 
-
-
-        <!-- =================================================
-             PROFILE
-        ================================================== -->
-
-        <section
-            id="profile-tab"
-            class="dashboard-tab"
-        >
+        <!-- PROFILE -->
+        <section id="profile-tab" class="dashboard-tab">
 
             <div class="page-heading">
-
-                <p class="eyebrow">
-                    PROFILE
-                </p>
-
-                <h2>
-                    Your Profile
-                </h2>
-
+                <p class="eyebrow">PROFILE</p>
+                <h2>Your Profile</h2>
             </div>
-
 
             <div class="profile-card">
 
                 <div class="profile-row">
-
-                    <span>
-                        Name
-                    </span>
-
+                    <span>Name</span>
                     <strong>
                         <%= profile.first_name %>
                         <%= profile.last_name %>
                     </strong>
-
                 </div>
 
-
                 <div class="profile-row">
-
-                    <span>
-                        Student ID
-                    </span>
-
-                    <strong>
-                        <%= profile.student_id %>
-                    </strong>
-
+                    <span>Student ID</span>
+                    <strong><%= profile.student_id %></strong>
                 </div>
 
-
                 <div class="profile-row">
-
-                    <span>
-                        Role
-                    </span>
-
+                    <span>Role</span>
                     <strong>
                         <%= profile.role === "tutor" ? "Tutor" : "Tutee" %>
                     </strong>
-
                 </div>
 
             </div>
 
             <% if (profile.role === "tutee") { %>
+
                 <div class="profile-card assigned-tutor-card" aria-labelledby="currentTutorTitle">
                     <h3 id="currentTutorTitle">Your Tutor</h3>
+
                     <div class="profile-row">
                         <span>Tutor</span>
                         <strong id="currentTutorName">Loading...</strong>
                     </div>
+
                     <div class="profile-row">
                         <span>Student ID</span>
                         <strong id="currentTutorStudentId">—</strong>
                     </div>
                 </div>
+
             <% } %>
 
         </section>
 
     </main>
 
-
-
 <%- include("partials/dashboard-modals") %>
 
-    <!-- =====================================================
-         JAVASCRIPT VARIABLES
-    ====================================================== -->
-
     <script>
-        const CURRENT_USER_ID = <%- JSON.stringify(profile.id) %>;
-        const CURRENT_USER_ROLE = <%- JSON.stringify(profile.role) %>;
+        const dashboard = document.querySelector(".dashboard-main");
+
+        const CURRENT_USER_ID = dashboard.dataset.userId;
+        const CURRENT_USER_ROLE = dashboard.dataset.userRole;
     </script>
 
     <script src="/js/dashboard.js"></script>
@@ -846,5 +670,4 @@
     <script src="/js/dashboard-chat.js"></script>
 
 </body>
-
 </html>

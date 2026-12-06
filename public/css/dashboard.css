@@ -359,8 +359,9 @@ a {
 }
 
 
+
 /* ============================================================
-   HERO
+   HERO AND TUTOR DASHBOARD
    ============================================================ */
 
 .dashboard-hero {
@@ -370,7 +371,7 @@ a {
     border: 1px solid #d8d2c5;
     border-radius: 10px;
 
-    background: rgba(255, 253, 248, 0.97);
+    background: #fffdf8;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
 }
 
@@ -389,13 +390,12 @@ a {
     font-family: "Rowdies", sans-serif;
     font-size: 2rem;
     font-weight: 400;
-    color: #153f78;
+    color: #173d69;
 }
 
 .dashboard-hero p {
     margin-bottom: 22px;
-
-    color: #666;
+    color: #333333;
     line-height: 1.6;
 }
 
@@ -405,24 +405,58 @@ a {
 
 .tutor-overview {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.62fr);
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+/* How tutoring works */
+
+.tutor-overview .dashboard-steps {
+    margin: 0;
+    padding: 24px;
+
+    border: 1px solid #d8d2c5;
+    border-radius: 10px;
+
+    background: #fffdf8;
+    color: #333333;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 18px;
+
+    margin: 18px 0 24px;
+    padding: 18px;
+
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+
+    background: rgba(255, 253, 248, 0.97);
+    color: #333333;
 }
 
-.tutor-overview .tutor-hero {
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    min-height: 220px;
+.dashboard-step strong {
+    display: block;
+    margin-bottom: 7px;
+
+    color: #173d69;
+    font-size: 1.05rem;
 }
 
-.tutor-overview .tutor-hero p:last-child {
-    max-width: 560px;
-    margin-bottom: 0;
+.dashboard-step p {
+    color: #333333;
+    line-height: 1.55;
 }
+
+/* Statistics */
 
 .tutor-overview-stats {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
 }
 
@@ -431,78 +465,96 @@ a {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    min-height: 100px;
-    padding: 18px 22px;
-    border: 1px solid rgba(255, 255, 255, 0.7);
+
+    min-height: 145px;
+    padding: 22px;
+
+    border: 1px solid #d8d2c5;
     border-radius: 10px;
+
     background: #fffdf8;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    color: #333333;
+
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
 .tutor-hours-stat {
-    background: #111;
-    color: #fff;
+    background: #fffdf8;
+    color: #333333;
 }
 
 .tutor-stat-label,
 .tutor-stat-caption {
-    color: #74716a;
-    font-size: 0.9rem;
-}
-
-.tutor-hours-stat .tutor-stat-label,
-.tutor-hours-stat .text-button {
-    color: rgba(255, 255, 255, 0.78);
+    color: #333333;
+    font-size: 0.95rem;
+    font-weight: 600;
 }
 
 .tutor-stat-number {
-    margin: 3px 0;
-    color: #153f78;
+    margin: 8px 0;
+
+    color: #173d69;
+
     font-family: "Rowdies", sans-serif;
-    font-size: 2rem;
+    font-size: 2.5rem;
     line-height: 1.1;
 }
 
 .tutor-hours-stat .tutor-stat-number {
-    color: #65d0d1;
-    font-size: 2.45rem;
+    color: #167f83;
+    font-size: 2.7rem;
 }
 
 .tutor-stat-card .text-button {
     padding: 0;
     border: 0;
+
     background: none;
-    color: #167f83;
-    font-size: 0.88rem;
+    color: #11696d;
+
+    font-size: 0.95rem;
+    font-weight: 600;
 }
+
+.tutor-stat-card .text-button:hover {
+    color: #0b5053;
+    text-decoration: underline;
+}
+
+/* Quick actions and tutees */
 
 .tutor-quick-actions,
 .tutor-tutees-section {
     grid-column: 1 / -1;
-    padding: 22px;
+
+    padding: 24px;
+
     border: 1px solid #d8d2c5;
     border-radius: 10px;
+
     background: #fffdf8;
+
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
 .tutor-quick-actions .section-heading,
 .tutor-tutees-section .section-heading {
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .tutor-quick-actions .section-heading h2,
 .tutor-tutees-section .section-heading h2 {
-    color: #153f78;
+    color: #173d69;
+
     font-family: "Rowdies", sans-serif;
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: 400;
 }
 
 .tutor-action-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
 }
 
 .tutor-action-card {
@@ -510,66 +562,149 @@ a {
     min-height: 145px;
     flex-direction: column;
     align-items: flex-start;
-    padding: 16px;
-    border: 1px solid #e0ddd5;
-    border-radius: 8px;
-    background: #fff;
-    color: #444;
+
+    padding: 18px;
+
+    border: 1px solid #d8d2c5;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #333333;
+
     text-align: left;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
 .tutor-action-card:hover,
 .tutor-action-card:focus-visible {
     transform: translateY(-2px);
     border-color: #167f83;
-    box-shadow: 0 6px 16px rgba(22, 127, 131, 0.14);
+    box-shadow: 0 6px 16px rgba(22, 127, 131, 0.16);
 }
 
 .tutor-action-icon {
     display: grid;
-    width: 34px;
-    height: 34px;
+
+    width: 36px;
+    height: 36px;
+
     margin-bottom: 12px;
+
     place-items: center;
+
     border-radius: 50%;
-    background: #e6f4f3;
-    color: #167f83;
+
+    background: #e1f0ef;
+    color: #11696d;
+
     font-size: 1.2rem;
 }
 
 .tutor-action-title {
-    margin-bottom: 5px;
-    color: #153f78;
+    margin-bottom: 6px;
+
+    color: #173d69;
+
     font-family: "Rowdies", sans-serif;
-    font-size: 0.98rem;
+    font-size: 1rem;
 }
 
 .tutor-action-description {
-    color: #74716a;
-    font-size: 0.88rem;
-    line-height: 1.4;
+    color: #333333;
+    font-size: 0.9rem;
+    line-height: 1.5;
 }
 
 .tutor-tutee-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
+    gap: 10px;
 }
 
 .tutor-tutee-chip {
     padding: 9px 14px;
-    border: 1px solid #c8e8e7;
+
+    border: 1px solid #b8d9d7;
     border-radius: 999px;
-    background: #edf9f8;
-    color: #153f78;
+
+    background: #e7f3f2;
+    color: #173d69;
+
     font-size: 0.95rem;
+    font-weight: 600;
 }
 
 .tutor-tutees-empty {
-    color: #74716a;
+    color: #333333;
 }
 
+/* Stronger section heading contrast on light cards */
+
+.tutor-quick-actions .section-heading h2,
+.tutor-tutees-section .section-heading h2 {
+    color: #173d69;
+}
+
+.tutor-quick-actions .eyebrow,
+.tutor-tutees-section .eyebrow {
+    color: #11696d;
+}
+
+/* Responsive tutor dashboard */
+
+@media (max-width: 900px) {
+    .tutor-action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .tutor-overview {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .tutor-overview-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .tutor-stat-card {
+        min-height: 125px;
+        padding: 15px;
+    }
+
+    .tutor-quick-actions,
+    .tutor-tutees-section {
+        padding: 18px;
+    }
+
+    .tutor-action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 450px) {
+    .tutor-overview-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .tutor-stat-card {
+        min-height: 108px;
+    }
+
+    .tutor-action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tutor-action-card {
+        min-height: 0;
+    }
+}
 
 /* ============================================================
    SEARCH / SELECT / FORM CONTROLS
