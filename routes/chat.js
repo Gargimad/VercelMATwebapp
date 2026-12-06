@@ -14,7 +14,9 @@ module.exports = function registerChatRoutes(context) {
                 .maybeSingle();
 
         if (profileError || !profile) {
-            return res.status(403).json({ error: "Unauthorized access." });
+            return res.status(403).json({
+                error: "Unauthorized access."
+            });
         }
 
         let query = supabaseAdmin
@@ -35,7 +37,7 @@ module.exports = function registerChatRoutes(context) {
             });
         }
 
-<<<<<<< HEAD
+        // Find the IDs of the other participants.
         const otherParticipantIds = [
             ...new Set((conversations || []).map(conversation =>
                 profile.role === "tutor"
@@ -44,6 +46,7 @@ module.exports = function registerChatRoutes(context) {
             ))
         ];
 
+        // Retrieve the other participants' names.
         const { data: participants, error: participantsError } =
             otherParticipantIds.length
                 ? await supabaseAdmin
@@ -53,12 +56,17 @@ module.exports = function registerChatRoutes(context) {
                 : { data: [], error: null };
 
         if (participantsError) {
-            console.error("Conversation participant lookup error:", participantsError);
+            console.error(
+                "Conversation participant lookup error:",
+                participantsError
+            );
+
             return res.status(500).json({
                 error: "Unable to load conversation participants."
             });
         }
 
+        // Match participant information to each conversation.
         const participantsById = new Map(
             (participants || []).map(participant => [
                 participant.id,
@@ -76,34 +84,6 @@ module.exports = function registerChatRoutes(context) {
                 ) || null
             }))
         );
-=======
-        const otherParticipantIds = [...new Set((conversations || []).map(conversation =>
-            profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
-        ))];
-
-        const { data: participants, error: participantsError } = otherParticipantIds.length
-            ? await supabaseAdmin
-                .from("profiles")
-                .select("id, first_name, last_name")
-                .in("id", otherParticipantIds)
-            : { data: [], error: null };
-
-        if (participantsError) {
-            console.error("Conversation participant lookup error:", participantsError);
-            return res.status(500).json({ error: "Unable to load conversation participants." });
-        }
-
-        const participantsById = new Map(
-            (participants || []).map(participant => [participant.id, participant])
-        );
-
-        res.json((conversations || []).map(conversation => ({
-            ...conversation,
-            other_participant: participantsById.get(
-                profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
-            ) || null
-        })));
->>>>>>> 7550b2fa86d3a767dd7b3a027486919eab722afd
     }));
 
     // Load messages from a conversation.
@@ -147,9 +127,12 @@ module.exports = function registerChatRoutes(context) {
             });
         }
 
+        // Mark incoming messages as read.
         await supabaseAdmin
             .from("messages")
-            .update({ read_at: new Date().toISOString() })
+            .update({
+                read_at: new Date().toISOString()
+            })
             .eq("conversation_id", conversationId)
             .neq("sender_id", userId)
             .is("read_at", null);
@@ -211,6 +194,7 @@ module.exports = function registerChatRoutes(context) {
                 });
             }
 
+            // Update the conversation's latest activity timestamp.
             const { error: updateError } =
                 await supabaseAdmin
                     .from("conversations")
@@ -220,13 +204,17 @@ module.exports = function registerChatRoutes(context) {
                     .eq("id", conversationId);
 
             if (updateError) {
-                console.error("Conversation timestamp update error:", updateError);
+                console.error(
+                    "Conversation timestamp update error:",
+                    updateError
+                );
             }
 
             res.status(201).json(message);
 
         } catch (error) {
             console.error("POST conversation message error:", error);
+
             res.status(500).json({
                 error: "Unable to send your message."
             });
