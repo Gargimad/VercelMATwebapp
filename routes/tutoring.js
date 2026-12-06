@@ -1,3 +1,4 @@
+
 module.exports = function registerRoutes(context) {
 const {
     app,
@@ -88,7 +89,7 @@ async function loadTutorMatchingOptions(tuteeId, subjectSlug) {
 
     const { data: subject, error: subjectError } = await subjectQuery.maybeSingle();
     if (subjectError) {
-        console.error("Tutor matching subject lookup error:", subjectError);
+        console.error("Tutor matching subject error:", subjectError);
         throw matchingError(500, "Unable to load the tutoring subject.");
     }
     if (!subject) {
@@ -214,7 +215,6 @@ app.get(
             });
         }
 
-
         const {
             data: subjectRow,
             error: subjectError
@@ -224,20 +224,16 @@ app.get(
             .eq("slug", subject)
             .maybeSingle();
 
-
         if (subjectError) {
             console.error("Subject error:", subjectError);
-
             return res.status(500).json({
                 error: "Unable to find subject."
             });
         }
 
-
         if (!subjectRow) {
             return res.json([]);
         }
-
 
         const {
             data: tutorRows,
@@ -247,26 +243,18 @@ app.get(
             .select("tutor_id")
             .eq("subject_id", subjectRow.id);
 
-
         if (tutorRowsError) {
-            console.error(
-                "Tutor subjects error:",
-                tutorRowsError
-            );
-
+            console.error("Tutor subjects error:", tutorRowsError);
             return res.status(500).json({
                 error: "Unable to find tutors."
             });
         }
 
-
         if (!tutorRows || tutorRows.length === 0) {
             return res.json([]);
         }
 
-
         const tutorIds = tutorRows.map(row => row.tutor_id);
-
 
         const { data: tutors, error: tutorsError } =
             await supabaseAdmin
@@ -281,18 +269,12 @@ app.get(
                 .in("id", tutorIds)
                 .eq("role", "tutor");
 
-
         if (tutorsError) {
-            console.error(
-                "Tutor profiles error:",
-                tutorsError
-            );
-
+            console.error("Tutor profiles error:", tutorsError);
             return res.status(500).json({
                 error: "Unable to load tutors."
             });
         }
-
 
         const result = (tutors || []).map(tutor => ({
             id: tutor.id,
@@ -303,7 +285,6 @@ app.get(
             subject: subjectRow.name,
             subject_slug: subjectRow.slug
         }));
-
 
         res.json(result);
     })
@@ -344,6 +325,7 @@ app.post(
             const lowHourTutors = options.tutors.filter(
                 tutor => tutor.volunteerHours >= 0 && tutor.volunteerHours <= 3
             );
+
             let pool = lowHourTutors;
             let usedFallback = false;
 
@@ -358,6 +340,7 @@ app.post(
             }
 
             const tutor = pool[Math.floor(Math.random() * pool.length)];
+
             await saveTutorAssignment(
                 req.params.tuteeId,
                 tutor.id,
@@ -376,6 +359,7 @@ app.post(
     async (req, res) => {
         try {
             const { tutorId, subjectSlug } = req.body || {};
+
             if (!tutorId) {
                 throw matchingError(400, "Choose a tutor first.");
             }
@@ -384,6 +368,7 @@ app.post(
                 req.params.tuteeId,
                 subjectSlug
             );
+
             const tutor = options.tutors.find(option => option.id === tutorId);
 
             if (!tutor) {
@@ -406,7 +391,6 @@ app.post(
     }
 );
 
-
 // ============================================================
 // CREATE TUTORING REQUEST
 // ============================================================
@@ -426,23 +410,24 @@ app.post(
                 proposedLocation
             } = req.body;
 
-
             if (!tutorId || !tuteeId || !subjectId) {
                 return res.status(400).json({
-                    error:
-                        "Missing required request information."
+                    error: "Missing required request information."
                 });
             }
 
             if (proposedStart) {
                 const start = new Date(proposedStart);
+
                 if (Number.isNaN(start.getTime())) {
                     return res.status(400).json({
                         error: "Please choose a valid proposed session date and time."
                     });
                 }
+
                 if (proposedEnd) {
                     const end = new Date(proposedEnd);
+
                     if (Number.isNaN(end.getTime()) || end <= start) {
                         return res.status(400).json({
                             error: "The proposed session end time must be after the start time."
@@ -451,11 +436,7 @@ app.post(
                 }
             }
 
-
-            // ------------------------------------------------
-            // Verify tutor
-            // ------------------------------------------------
-
+            // Verify tutor.
             const {
                 data: tutor,
                 error: tutorError
@@ -466,19 +447,13 @@ app.post(
                 .eq("role", "tutor")
                 .maybeSingle();
 
-
             if (tutorError || !tutor) {
                 return res.status(400).json({
-                    error:
-                        "That tutor could not be found."
+                    error: "That tutor could not be found."
                 });
             }
 
-
-            // ------------------------------------------------
-            // Verify tutee
-            // ------------------------------------------------
-
+            // Verify tutee.
             const {
                 data: tutee,
                 error: tuteeError
@@ -489,19 +464,13 @@ app.post(
                 .eq("role", "tutee")
                 .maybeSingle();
 
-
             if (tuteeError || !tutee) {
                 return res.status(400).json({
-                    error:
-                        "The tutee account could not be found."
+                    error: "The tutee account could not be found."
                 });
             }
 
-
-            // ------------------------------------------------
-            // Prevent duplicate pending request
-            // ------------------------------------------------
-
+            // Prevent duplicate pending requests.
             const {
                 data: existing,
                 error: existingError
@@ -514,37 +483,23 @@ app.post(
                 .eq("status", "pending")
                 .limit(1);
 
-
             if (existingError) {
-                console.error(
-                    "Existing request error:",
-                    existingError
-                );
-
+                console.error("Existing request error:", existingError);
                 return res.status(500).json({
-                    error:
-                        "Unable to check existing requests."
+                    error: "Unable to check existing requests."
                 });
             }
-
 
             if (existing && existing.length > 0) {
                 return res.status(409).json({
-                    error:
-                        "You already have a pending request with this tutor."
+                    error: "You already have a pending request with this tutor."
                 });
             }
-
-
-            // ------------------------------------------------
-            // Create request
-            // ------------------------------------------------
 
             const cleanMessage =
                 typeof message === "string"
                     ? message.trim().slice(0, 500)
                     : null;
-
 
             const { data, error } = await supabaseAdmin
                 .from("tutoring_requests")
@@ -553,46 +508,41 @@ app.post(
                     tutee_id: tuteeId,
                     subject_id: subjectId,
                     message: cleanMessage || null,
-                    proposed_start: proposedStart ? new Date(proposedStart).toISOString() : null,
-                    proposed_end: proposedEnd ? new Date(proposedEnd).toISOString() : null,
-                    proposed_duration_hours: proposedDurationHours ? Number(proposedDurationHours) : null,
-                    proposed_location: typeof proposedLocation === "string" ? proposedLocation.trim().slice(0, 200) : null,
+                    proposed_start: proposedStart
+                        ? new Date(proposedStart).toISOString()
+                        : null,
+                    proposed_end: proposedEnd
+                        ? new Date(proposedEnd).toISOString()
+                        : null,
+                    proposed_duration_hours: proposedDurationHours
+                        ? Number(proposedDurationHours)
+                        : null,
+                    proposed_location: typeof proposedLocation === "string"
+                        ? proposedLocation.trim().slice(0, 200)
+                        : null,
                     proposed_by: tuteeId,
                     status: "pending"
                 })
                 .select()
                 .single();
 
-
             if (error) {
-                console.error(
-                    "Create request error:",
-                    error
-                );
-
+                console.error("Create request error:", error);
                 return res.status(500).json({
-                    error:
-                        "Unable to send tutoring request."
+                    error: "Unable to send tutoring request."
                 });
             }
-
 
             res.status(201).json(data);
 
         } catch (error) {
-            console.error(
-                "Request creation error:",
-                error
-            );
-
+            console.error("Request creation error:", error);
             res.status(500).json({
-                error:
-                    "Unable to send tutoring request."
+                error: "Unable to send tutoring request."
             });
         }
     }
 );
-
 
 // ============================================================
 // GET TUTORING REQUESTS (list)
@@ -603,21 +553,17 @@ app.get(
     handle("GET /api/tutoring-requests", async (req, res) => {
         const { userId, role } = req.query;
 
-
         if (!userId || !role) {
             return res.status(400).json({
-                error:
-                    "User ID and role are required."
+                error: "User ID and role are required."
             });
         }
-
 
         if (role !== "tutor" && role !== "tutee") {
             return res.status(400).json({
                 error: "Invalid role."
             });
         }
-
 
         let requestQuery = supabaseAdmin
             .from("tutoring_requests")
@@ -638,39 +584,29 @@ app.get(
             `)
             .order("created_at", { ascending: false });
 
-
         if (role === "tutor") {
             requestQuery = requestQuery.eq("tutor_id", userId);
         } else {
             requestQuery = requestQuery.eq("tutee_id", userId);
         }
 
-
         const {
             data: requests,
             error: requestError
         } = await requestQuery;
 
-
         if (requestError) {
-            console.error(
-                "Get requests error:",
-                requestError
-            );
-
+            console.error("Get requests error:", requestError);
             return res.status(500).json({
-                error:
-                    "Unable to load tutoring requests."
+                error: "Unable to load tutoring requests."
             });
         }
-
 
         res.json(
             await enrichTutoringRequests(requests || [])
         );
     })
 );
-
 
 // ============================================================
 // GET TUTORING REQUEST (single)
@@ -699,18 +635,12 @@ app.get(
                 .eq("id", req.params.id)
                 .maybeSingle();
 
-
         if (error) {
-            console.error(
-                "Get single request error:",
-                error
-            );
-
+            console.error("Get single request error:", error);
             return res.status(500).json({
                 error: "Unable to load request."
             });
         }
-
 
         if (!request) {
             return res.status(404).json({
@@ -718,14 +648,10 @@ app.get(
             });
         }
 
-
-        const [enriched] =
-            await enrichTutoringRequests([request]);
-
+        const [enriched] = await enrichTutoringRequests([request]);
         res.json(enriched);
     })
 );
-
 
 // ============================================================
 // UPDATE TUTORING REQUEST
@@ -746,14 +672,12 @@ app.patch(
                 proposedNotes
             } = req.body;
 
-
             const allowedStatuses = [
                 "pending",
                 "accepted",
                 "declined",
                 "cancelled"
             ];
-
 
             if (!allowedStatuses.includes(status)) {
                 return res.status(400).json({
@@ -786,14 +710,23 @@ app.patch(
                         error: "Only the requested tutor can suggest another time."
                     });
                 }
+
                 if (!proposedStart) {
-                    return res.status(400).json({ error: "Please choose a suggested date and time." });
+                    return res.status(400).json({
+                        error: "Please choose a suggested date and time."
+                    });
                 }
 
                 const start = new Date(proposedStart);
                 const end = proposedEnd ? new Date(proposedEnd) : null;
-                if (Number.isNaN(start.getTime()) || (end && (Number.isNaN(end.getTime()) || end <= start))) {
-                    return res.status(400).json({ error: "Please choose a valid suggested session time." });
+
+                if (
+                    Number.isNaN(start.getTime()) ||
+                    (end && (Number.isNaN(end.getTime()) || end <= start))
+                ) {
+                    return res.status(400).json({
+                        error: "Please choose a valid suggested session time."
+                    });
                 }
 
                 const { data: suggested, error: suggestError } =
@@ -802,9 +735,15 @@ app.patch(
                         .update({
                             proposed_start: start.toISOString(),
                             proposed_end: end?.toISOString() || null,
-                            proposed_duration_hours: proposedDurationHours ? Number(proposedDurationHours) : null,
-                            proposed_location: typeof proposedLocation === "string" ? proposedLocation.trim().slice(0, 200) : null,
-                            proposed_notes: typeof proposedNotes === "string" ? proposedNotes.trim().slice(0, 500) : null,
+                            proposed_duration_hours: proposedDurationHours
+                                ? Number(proposedDurationHours)
+                                : null,
+                            proposed_location: typeof proposedLocation === "string"
+                                ? proposedLocation.trim().slice(0, 200)
+                                : null,
+                            proposed_notes: typeof proposedNotes === "string"
+                                ? proposedNotes.trim().slice(0, 500)
+                                : null,
                             proposed_by: existingRequest.tutor_id,
                             updated_at: new Date().toISOString()
                         })
@@ -815,7 +754,9 @@ app.patch(
 
                 if (suggestError) {
                     console.error("Suggest tutoring time error:", suggestError);
-                    return res.status(500).json({ error: "Unable to suggest another time." });
+                    return res.status(500).json({
+                        error: "Unable to suggest another time."
+                    });
                 }
 
                 return res.json(suggested);
@@ -824,9 +765,9 @@ app.patch(
             if (status === "accepted" || status === "declined") {
                 if (!userId || userId !== existingRequest.tutor_id) {
                     const isTuteeAcceptingTutorSuggestion =
-                        status === "accepted"
-                        && existingRequest.proposed_by === existingRequest.tutor_id
-                        && userId === existingRequest.tutee_id;
+                        status === "accepted" &&
+                        existingRequest.proposed_by === existingRequest.tutor_id &&
+                        userId === existingRequest.tutee_id;
 
                     if (!isTuteeAcceptingTutorSuggestion) {
                         return res.status(403).json({
@@ -842,7 +783,6 @@ app.patch(
                 });
             }
 
-
             const { data, error } = await supabaseAdmin
                 .from("tutoring_requests")
                 .update({
@@ -853,13 +793,8 @@ app.patch(
                 .select()
                 .single();
 
-
             if (error) {
-                console.error(
-                    "Update request error:",
-                    error
-                );
-
+                console.error("Update request error:", error);
                 return res.status(500).json({
                     error: "Unable to update request."
                 });
@@ -868,9 +803,9 @@ app.patch(
             if (status === "accepted") {
                 const { error: deactivateError } =
                     await supabaseAdmin
-                    .from("tutee_tutors")
-                    .update({ active: false })
-                    .eq("tutee_id", data.tutee_id);
+                        .from("tutee_tutors")
+                        .update({ active: false })
+                        .eq("tutee_id", data.tutee_id);
 
                 if (deactivateError) {
                     console.error(
@@ -879,8 +814,7 @@ app.patch(
                     );
 
                     return res.status(500).json({
-                        error:
-                            "The request was accepted, but the previous tutor relationship could not be updated."
+                        error: "The request was accepted, but the previous tutor relationship could not be updated."
                     });
                 }
 
@@ -904,11 +838,11 @@ app.patch(
                     );
 
                     return res.status(500).json({
-                        error:
-                            "The request was accepted, but the tutor relationship could not be saved."
+                        error: "The request was accepted, but the tutor relationship could not be saved."
                     });
                 }
 
+                // Create the session if this accepted request does not already have one.
                 const { data: existingSession } =
                     await supabaseAdmin
                         .from("sessions")
@@ -927,10 +861,14 @@ app.patch(
                     const proposedStart = data.proposed_start
                         ? new Date(data.proposed_start)
                         : null;
+
                     const proposedEnd = data.proposed_end
                         ? new Date(data.proposed_end)
                         : proposedStart && data.proposed_duration_hours
-                            ? new Date(proposedStart.getTime() + Number(data.proposed_duration_hours) * 60 * 60 * 1000)
+                            ? new Date(
+                                proposedStart.getTime() +
+                                Number(data.proposed_duration_hours) * 60 * 60 * 1000
+                            )
                             : null;
 
                     if (proposedStart) {
@@ -962,7 +900,11 @@ app.patch(
                                 .single();
 
                         if (sessionError) {
-                            console.error("Accepted request session creation error:", sessionError);
+                            console.error(
+                                "Accepted request session creation error:",
+                                sessionError
+                            );
+
                             return res.status(500).json({
                                 error: "The request was accepted, but the session could not be confirmed."
                             });
@@ -970,32 +912,36 @@ app.patch(
                     }
                 }
 
-                const { data: existingConversation } =
+                // Create or reuse exactly one conversation per tutor–tutee pair.
+                // The unique index conversations_one_per_pair_idx prevents duplicates.
+                const { error: conversationError } =
                     await supabaseAdmin
                         .from("conversations")
-                        .select("id")
-                        .eq("tutoring_request_id", data.id)
-                        .limit(1);
-
-                if (!existingConversation || existingConversation.length === 0) {
-                    await supabaseAdmin
-                        .from("conversations")
-                        .insert({
-                            tutoring_request_id: data.id,
+                        .upsert({
                             tutor_id: data.tutor_id,
-                            tutee_id: data.tutee_id
+                            tutee_id: data.tutee_id,
+                            tutoring_request_id: data.id
+                        }, {
+                            onConflict: "tutor_id,tutee_id",
+                            ignoreDuplicates: true
                         });
+
+                if (conversationError) {
+                    console.error(
+                        "Accepted request conversation error:",
+                        conversationError
+                    );
+
+                    return res.status(500).json({
+                        error: "The request was accepted, but the chat could not be created."
+                    });
                 }
             }
-
 
             res.json(data);
 
         } catch (error) {
-            console.error(
-                "Update request error:",
-                error
-            );
+            console.error("Update request error:", error);
 
             res.status(500).json({
                 error: "Unable to update request."
@@ -1003,7 +949,6 @@ app.patch(
         }
     }
 );
-
 
 // ============================================================
 // OLD COMPATIBILITY ENDPOINT
@@ -1021,7 +966,6 @@ app.get(
                 });
             }
 
-
             if (role === "tutor" && subject) {
                 const response = await fetch(
                     `http://localhost:${PORT}/api/tutors?subject=${encodeURIComponent(subject)}`
@@ -1032,14 +976,10 @@ app.get(
                 }
             }
 
-
             res.json([]);
 
         } catch (error) {
-            console.error(
-                "Available peers error:",
-                error
-            );
+            console.error("Available peers error:", error);
 
             res.status(500).json({
                 error: "Unable to load peers."
