@@ -35,6 +35,7 @@ module.exports = function registerChatRoutes(context) {
             });
         }
 
+<<<<<<< HEAD
         const otherParticipantIds = [
             ...new Set((conversations || []).map(conversation =>
                 profile.role === "tutor"
@@ -75,6 +76,34 @@ module.exports = function registerChatRoutes(context) {
                 ) || null
             }))
         );
+=======
+        const otherParticipantIds = [...new Set((conversations || []).map(conversation =>
+            profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
+        ))];
+
+        const { data: participants, error: participantsError } = otherParticipantIds.length
+            ? await supabaseAdmin
+                .from("profiles")
+                .select("id, first_name, last_name")
+                .in("id", otherParticipantIds)
+            : { data: [], error: null };
+
+        if (participantsError) {
+            console.error("Conversation participant lookup error:", participantsError);
+            return res.status(500).json({ error: "Unable to load conversation participants." });
+        }
+
+        const participantsById = new Map(
+            (participants || []).map(participant => [participant.id, participant])
+        );
+
+        res.json((conversations || []).map(conversation => ({
+            ...conversation,
+            other_participant: participantsById.get(
+                profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
+            ) || null
+        })));
+>>>>>>> 7550b2fa86d3a767dd7b3a027486919eab722afd
     }));
 
     // Load messages from a conversation.
