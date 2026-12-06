@@ -26,7 +26,32 @@ module.exports = function registerChatRoutes(context) {
             return res.status(500).json({ error: "Unable to load conversations." });
         }
 
-        res.json(conversations || []);
+        const otherParticipantIds = [...new Set((conversations || []).map(conversation =>
+            profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
+        ))];
+
+        const { data: participants, error: participantsError } = otherParticipantIds.length
+            ? await supabaseAdmin
+                .from("profiles")
+                .select("id, first_name, last_name")
+                .in("id", otherParticipantIds)
+            : { data: [], error: null };
+
+        if (participantsError) {
+            console.error("Conversation participant lookup error:", participantsError);
+            return res.status(500).json({ error: "Unable to load conversation participants." });
+        }
+
+        const participantsById = new Map(
+            (participants || []).map(participant => [participant.id, participant])
+        );
+
+        res.json((conversations || []).map(conversation => ({
+            ...conversation,
+            other_participant: participantsById.get(
+                profile.role === "tutor" ? conversation.tutee_id : conversation.tutor_id
+            ) || null
+        })));
     }));
 
     app.get("/api/conversations/:conversationId/messages", handle("GET conversation messages", async (req, res) => {
